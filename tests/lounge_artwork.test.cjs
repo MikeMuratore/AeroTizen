@@ -66,7 +66,12 @@ const harness = (context, token = "test-token") => {
 test("Artwork delays focus requests, authenticates privately, validates loaded dimensions, caches and rotates without duplicate requests", async (context) => {
   const { service, requests, images, tick } = harness(context);
   service.select({ id: "netflix", name: "Netflix" });
-  tick(249);
+  tick(1500);
+  service.select({ id: "disney", name: "Disney+" });
+  tick(1500);
+  assert.equal(requests.length, 0);
+  service.select({ id: "netflix", name: "Netflix" });
+  tick(1999);
   assert.equal(requests.length, 0);
   tick(1);
   assert.deepEqual(requests[0].header, ["Authorization", "Bearer test-token"]);
@@ -93,19 +98,22 @@ test("Artwork delays focus requests, authenticates privately, validates loaded d
   images[2].onload();
   assert.equal(service.getSnapshot().source, "photo.jpg");
   service.select({ id: "netflix", name: "Netflix" });
-  tick(250);
+  tick(1999);
+  assert.equal(images.length, 3);
+  assert.equal(service.getSnapshot().title, "");
+  tick(1);
   assert.equal(requests.length, 5);
   images[3].naturalWidth = 1920;
   images[3].onload();
   assert.equal(service.getSnapshot().source, "photo.jpg");
   service.select({ id: "youtube", name: "YouTube" });
   service.select({ id: "netflix", name: "Netflix" });
-  tick(250);
+  tick(2000);
   const staleLoad = images[4].onload;
   service.select({ id: "youtube", name: "YouTube" });
   assert.equal(images[4].onload, null);
   service.select({ id: "netflix", name: "Netflix" });
-  tick(250);
+  tick(2000);
   staleLoad();
   tick(8000);
   assert.equal(images[5].onload, null);
@@ -115,10 +123,10 @@ test("Artwork delays focus requests, authenticates privately, validates loaded d
 test("Artwork cancels stale lookups; missing credentials and failed requests keep the photo", async (context) => {
   const { service, requests, tick } = harness(context);
   service.select({ id: "netflix", name: "Netflix" });
-  tick(250);
+  tick(2000);
   service.select({ id: "disney", name: "Disney+" });
   assert.equal(requests[0].aborted, true);
-  tick(250);
+  tick(2000);
   requests[1].reply({}, 401);
   await drain();
   assert.equal(service.getSnapshot().source, "photo.jpg");

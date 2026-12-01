@@ -19,8 +19,10 @@ launcher bundle so the TV can fetch artwork independently; keep that build priva
 Source, screenshots and catalog data do not need to contain the token. Never commit
 credentials or distribute a build made with a personal credential.
 
-The service waits 250 ms before making requests, cancels obsolete lookups and keeps
-successful selections in memory for six hours. It selects up to three different
+The service waits two seconds after an app is highlighted before making requests.
+Moving to another app restarts the delay, including for cached artwork. It cancels
+obsolete lookups and keeps successful selections in memory for six hours. It selects
+up to three different
 shows per service and rotates their artwork every 30 seconds. Both catalog metadata
 and the downloaded image must be at least 3840 by 2160. Image selection favors
 landscape artwork without embedded text. This changes source-image quality; the

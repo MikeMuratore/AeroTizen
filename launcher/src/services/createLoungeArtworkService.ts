@@ -15,7 +15,7 @@ declare const __TMDB_READ_ACCESS_TOKEN__: string;
 const API_BASE = "https://api.themoviedb.org/3/";
 const IMAGE_BASE = "https://image.tmdb.org/t/p/original";
 const REQUEST_TIMEOUT_MS = 8000;
-const SELECTION_DELAY_MS = 250;
+const SELECTION_DELAY_MS = 2000;
 const ROTATION_INTERVAL_MS = 30000;
 const CACHE_LIFETIME_MS = 6 * 60 * 60 * 1000;
 const RECENT_WINDOW_MS = 365 * 24 * 60 * 60 * 1000;
