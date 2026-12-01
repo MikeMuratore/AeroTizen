@@ -152,8 +152,8 @@ test("Apple Music waits two seconds and cycles two artist photos every ten secon
   assert.equal(service.getSnapshot().source, "photo.jpg");
   tick(1);
   const artists = [
-    { file: "bad-bunny.webp", width: 1960, height: 1104 },
-    { file: "rosalia.webp", width: 1800, height: 1200 },
+    { file: "bad-bunny.jpg", width: 2752, height: 1536 },
+    { file: "rosalia.jpg", width: 2752, height: 1536 },
   ];
   for (const [index, artist] of artists.entries()) {
     images[index].naturalWidth = artist.width;
@@ -165,7 +165,7 @@ test("Apple Music waits two seconds and cycles two artist photos every ten secon
     assert.equal(images.length, index + 1);
     tick(1);
   }
-  assert.equal(images[2].src, "assets/lounge/artists/bad-bunny.webp");
+  assert.equal(images[2].src, "assets/lounge/artists/bad-bunny.jpg");
   service.select({ id: "youtube", name: "YouTube" });
   assert.equal(images[2].onload, null);
   images[3].onload();
