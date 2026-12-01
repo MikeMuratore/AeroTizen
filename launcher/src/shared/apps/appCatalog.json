@@ -24,6 +24,17 @@
       ]
     },
     {
+      "key": "apple-music",
+      "name": "Apple Music",
+      "variants": [
+        {
+          "appId": "org.tizen.apple.applemusic",
+          "storeId": "3201908019041",
+          "preloaded": true
+        }
+      ]
+    },
+    {
       "key": "apple-tv",
       "name": "Apple TV",
       "variants": [

@@ -28,6 +28,7 @@ const NAMES = [
   "Samsung TV Plus",
   "Tubi",
   "Twitch",
+  "Apple Music",
 ] as const;
 
 export const previewAppId = (name: (typeof NAMES)[number]) => "demo" + NAMES.indexOf(name);

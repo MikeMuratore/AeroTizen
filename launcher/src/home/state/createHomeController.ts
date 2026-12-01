@@ -11,11 +11,11 @@ import {
   GAMING_CONTROL_KEY,
   GAMING_HDMI_PORT,
   gamingSource,
-  isLoungeDockApp,
   LOUNGE_HEADER_KEYS,
   LOUNGE_SAMSUNG_HOME_CONTROL_KEY,
   LOUNGE_SETTINGS_CONTROL_KEY,
   LOUNGE_SHORTCUT_KEYS,
+  loungeDockIds,
   loungeInputItems,
   WEATHER_CONTROL_KEY,
 } from "../layouts/LoungeLayout/loungePresentation";
@@ -177,11 +177,12 @@ export const createHomeController = (
       state.getSnapshot().draft ||
       (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]);
     // Movement must address the same visible IDs as the grid, not stale saved apps.
-    return saved.filter(
-      (id) =>
-        (settings.getSnapshot().homeLayout !== "lounge" || isLoungeDockApp(id, runtime.apps.byId(id) || undefined)) &&
-        (id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || runtime.apps.byId(id)),
+    const available = saved.filter(
+      (id) => id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || runtime.apps.byId(id),
     );
+    return settings.getSnapshot().homeLayout === "lounge"
+      ? loungeDockIds(available, inventory.getSnapshot().apps)
+      : available;
   };
   const ids = () =>
     state.getSnapshot().page === "home" ? homeIds() : inventory.getSnapshot().apps.map((app) => app.id);

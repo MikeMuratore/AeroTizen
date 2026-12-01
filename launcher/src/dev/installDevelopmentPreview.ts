@@ -6,7 +6,7 @@ import { previewAppId } from "./previewApps";
 
 const PREVIEW_MEDIUM_CARD_COLUMNS = 5;
 const PREVIEW_MISSING_HDMI_PORT = 5;
-const DEFAULT_HOME_APPS = ["YouTube", "Netflix", "Prime Video", "Disney+", "Stremio"] as const;
+const DEFAULT_HOME_APPS = ["YouTube", "Netflix", "Prime Video", "Disney+", "Stremio", "Apple Music"] as const;
 
 // Explicit adapters and native SDK fixtures keep their own setup.
 if (!("tizen" in window) && !runtime.platforms) {

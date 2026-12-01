@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
         "aerotizen.settings.v1",
         JSON.stringify({
           homeLayout: "lounge",
-          home: ["demo0", "demo8", "demo1", "demo3", "demo6"],
+          home: ["demo0", "demo8", "demo1", "demo3", "demo6", "demo2"],
           showWeather: false,
           showDate: false,
           background: "black",
@@ -76,7 +76,12 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     await expect(menu.getByRole("button", { name: "All apps", exact: true })).toBeFocused();
   });
 
-  await test.step("The dock browser launches Samsung's browser without duplicating a favourite", async () => {
+  await test.step("Apple Music sits between Stremio and Browser, and both shortcuts launch", async () => {
+    await expect(dock.locator('[data-id="demo2"] + [data-id="demo25"]')).toBeVisible();
+    await dock.getByRole("button", { name: "Apple Music", exact: true }).click();
+    await expect(page.locator("#toast")).toContainText("Would open Apple Music");
+    await page.keyboard.press("ArrowRight");
+    await expect(dock.getByRole("button", { name: "Browser", exact: true })).toBeFocused();
     await dock.getByRole("button", { name: "Browser", exact: true }).click();
     await expect(page.locator("#toast")).toContainText("Would open Browser");
     await page.evaluate(() =>

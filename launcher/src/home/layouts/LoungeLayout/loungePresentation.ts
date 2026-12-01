@@ -39,6 +39,7 @@ const BRANDS = [
   { pattern: /youtube/i, icon: "youtube", colour: "#ff0033" },
   { pattern: /netflix/i, icon: "netflix", colour: "#e50914" },
   { pattern: /spotify/i, icon: "spotify", colour: "#1db954" },
+  { pattern: /apple\s*music/i, icon: "applemusic", colour: "#fa243c" },
   { pattern: /apple\s*tv/i, icon: "appletv", colour: "#ffffff" },
   { pattern: /stremio/i, icon: "stremio", colour: "#b7a1ff" },
   { pattern: /prime/i, colour: "#00a8e1" },
@@ -63,3 +64,20 @@ const APPLE_TV_VARIANTS = appCatalog.apps.find((app) => app.key === "apple-tv")?
 export const isLoungeDockApp = (id: string, app?: InstalledApp) =>
   !APPLE_TV_VARIANTS.some((variant) => variant.appId === id || variant.storeId === id) &&
   !/^apple\s*tv(?:\+)?$/i.test(app?.name.trim() || "");
+
+export const loungeDockIds = (home: readonly string[], apps: readonly InstalledApp[]) => {
+  const ids = home.filter((id) =>
+    isLoungeDockApp(
+      id,
+      apps.find((app) => app.id === id),
+    ),
+  );
+  const stremio = apps.find((app) => /^stremio$/i.test(app.name) && ids.includes(app.id));
+  const music = apps.find((app) => /^apple\s*music$/i.test(app.name));
+  if (!stremio || !music) {
+    return ids;
+  }
+  const remaining = ids.filter((id) => id !== music.id);
+  const afterStremio = remaining.indexOf(stremio.id) + 1;
+  return [...remaining.slice(0, afterStremio), music.id, ...remaining.slice(afterStremio)];
+};
