@@ -14,6 +14,7 @@ if (!("tizen" in window) && !runtime.platforms) {
   runtime.config = {
     ...config,
     DEFAULTS: {
+      homeLayout: new URLSearchParams(window.location.search).get("layout") === "lounge" ? "lounge" : "standard",
       continueWatching: true,
       continueWatchingApps: previewContinueSources.map((source) => source.id),
       theme: "glass",

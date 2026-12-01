@@ -14,6 +14,15 @@ export interface HomeLayoutDefinition {
 }
 
 const homeLayouts = {
+  lounge: {
+    appArrangement: "scroll",
+    backdropLookup: false,
+    belowFold: [],
+    dockInputsWhenSpaceAllows: false,
+    labelKey: "appearance.loungeLayout",
+    main: ["apps"],
+    scroll: "offset",
+  },
   standard: {
     appArrangement: "preference",
     backdropLookup: false,

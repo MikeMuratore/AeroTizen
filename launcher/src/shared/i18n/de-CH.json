@@ -310,5 +310,19 @@
   "inputs.ipProbe.readFailed": "Der TV wurde gekoppelt, aber der aktive Eingang konnte nicht gelesen werden.",
   "inputs.ipProbe.scanFailed": "Warte, bis die TV-Eingänge geladen sind, und versuche es dann erneut.",
   "inputs.ipProbe.storageFailed": "{{appName}} konnte den Eingang nicht speichern.",
-  "inputs.ipProbe.unavailable": "Der TV-Hintergrunddienst hat nicht geantwortet."
+  "inputs.ipProbe.unavailable": "Der TV-Hintergrunddienst hat nicht geantwortet.",
+  "appearance.loungeLayout": "Lounge",
+  "lounge.ready": "Make yourself at home.",
+  "lounge.yourSpace": "YOUR EVENING, UNINTERRUPTED",
+  "lounge.selectHint": "Choose an app. Settle in.",
+  "lounge.gameNight": "READY, PLAYER ONE",
+  "lounge.gaming": "Gaming",
+  "lounge.gamingHint": "Play on {{hdmi}} {{port}}",
+  "lounge.gamingUnavailable": "{{hdmi}} {{port}} is not available. Check Inputs in Settings.",
+  "lounge.closeDrawer": "Close app drawer",
+  "lounge.library": "YOUR LIBRARY",
+  "lounge.drawerHint": "Hold OK to add an app to your dock. Back to close.",
+  "lounge.dockHint": "LEFT / RIGHT  BROWSE     OK  OPEN     HOLD OK  ARRANGE",
+  "lounge.brand": "{{appName}}",
+  "lounge.gamingPort": "{{hdmi}} {{port}}"
 }

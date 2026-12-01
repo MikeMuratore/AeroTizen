@@ -310,5 +310,19 @@
   "inputs.ipProbe.readFailed": "Сопряжение выполнено, но не удалось определить активный вход.",
   "inputs.ipProbe.scanFailed": "Дождитесь загрузки входов телевизора и повторите попытку.",
   "inputs.ipProbe.storageFailed": "{{appName}} не удалось сохранить вход.",
-  "inputs.ipProbe.unavailable": "Фоновая служба телевизора не ответила."
+  "inputs.ipProbe.unavailable": "Фоновая служба телевизора не ответила.",
+  "appearance.loungeLayout": "Lounge",
+  "lounge.ready": "Make yourself at home.",
+  "lounge.yourSpace": "YOUR EVENING, UNINTERRUPTED",
+  "lounge.selectHint": "Choose an app. Settle in.",
+  "lounge.gameNight": "READY, PLAYER ONE",
+  "lounge.gaming": "Gaming",
+  "lounge.gamingHint": "Play on {{hdmi}} {{port}}",
+  "lounge.gamingUnavailable": "{{hdmi}} {{port}} is not available. Check Inputs in Settings.",
+  "lounge.closeDrawer": "Close app drawer",
+  "lounge.library": "YOUR LIBRARY",
+  "lounge.drawerHint": "Hold OK to add an app to your dock. Back to close.",
+  "lounge.dockHint": "LEFT / RIGHT  BROWSE     OK  OPEN     HOLD OK  ARRANGE",
+  "lounge.brand": "{{appName}}",
+  "lounge.gamingPort": "{{hdmi}} {{port}}"
 }

@@ -4,6 +4,13 @@ import { createInputScope } from "../../shared/input/createInputScope";
 import { focusControl } from "../../shared/navigation/focusControl";
 import { createStore } from "../../shared/state/createStore";
 import { ADD_APPS_KEY } from "../homeControls";
+import {
+  GAMING_CONTROL_KEY,
+  GAMING_HDMI_PORT,
+  gamingSource,
+  LOUNGE_DRAWER_HEADER_KEYS,
+  LOUNGE_HEADER_KEYS,
+} from "../layouts/LoungeLayout/loungePresentation";
 import type { HomeEnvironment, HomeMenuChoice, HomeState, Page } from "../types";
 
 import { revealHorizontalItem } from "./horizontalScroll";
@@ -88,7 +95,7 @@ const getVerticalColumn = ({
   getViewport(key: string): HTMLElement | null;
 }) => {
   if (target === 0) {
-    return rows[0].indexOf(page === "home" ? "home-tab" : "apps-tab");
+    return Math.max(0, rows[0].indexOf(page === "home" ? "home-tab" : "apps-tab"));
   }
   if (row === 0) {
     return 0;
@@ -176,7 +183,9 @@ export const createHomeController = (
         offset: "continueOffset",
       } as const;
     }
-    if (key.startsWith("app:") && scrollApps()) {
+    const loungeUtility =
+      settings.getSnapshot().homeLayout === "lounge" && (key === GAMING_CONTROL_KEY || key === "apps-tab");
+    if ((key.startsWith("app:") || loungeUtility) && scrollApps()) {
       return { track: env.appItems.current, viewport: env.appViewport.current, offset: "appOffset" } as const;
     }
     return null;
@@ -194,6 +203,15 @@ export const createHomeController = (
     );
     const clockFirst = preferences.clockPosition === "start";
     const allRows: (readonly string[])[] = [clockFirst ? CLOCK_FIRST_HEADER_KEYS : HEADER_KEYS];
+    if (preferences.homeLayout === "lounge") {
+      if (page === "apps") {
+        return {
+          allRows: [LOUNGE_DRAWER_HEADER_KEYS, ...appRows, ...(appKeys.length ? [["back-to-top"]] : [])],
+          scroll: "offset" as const,
+        };
+      }
+      return { allRows: [LOUNGE_HEADER_KEYS, [...appKeys, GAMING_CONTROL_KEY, "apps-tab"]], scroll: "offset" as const };
+    }
     if (page === "apps") {
       allRows.push(...appRows);
       if (appKeys.length) {
@@ -325,13 +343,23 @@ export const createHomeController = (
     navigated = true;
     cancelPress();
     endMove();
-    update({ page, appsEndOffset: 0, scroll: 0, menu: null, selected: page === "home" ? "home-tab" : "apps-tab" });
+    const loungeSelected = page === "home" ? "apps-tab" : ADD_APPS_KEY;
+    const standardSelected = page === "home" ? "home-tab" : "apps-tab";
+    const selected = settings.getSnapshot().homeLayout === "lounge" ? loungeSelected : standardSelected;
+    update({ page, appsEndOffset: 0, scroll: 0, menu: null, selected });
     focus();
   };
   const activate = (key: string) => {
     if (key === "gear") {
       endMove();
       runtime.settingsUi?.open();
+    } else if (key === GAMING_CONTROL_KEY) {
+      const source = gamingSource(inventory.getSnapshot().inputs);
+      if (source) {
+        runtime.inputs.show(source);
+      } else {
+        runtime.toast(runtime.translate("lounge.gamingUnavailable", { port: GAMING_HDMI_PORT }));
+      }
     } else if (key === "samsung-home-shortcut") {
       if (runtime.homewatch.openSamsungHome) {
         runtime.homewatch.openSamsungHome();

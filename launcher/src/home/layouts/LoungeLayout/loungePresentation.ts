@@ -1,0 +1,43 @@
+import type { InputSource } from "../../../contracts/launcher";
+
+export const GAMING_HDMI_PORT = 2;
+export const GAMING_CONTROL_KEY = "lounge-gaming";
+export const LOUNGE_HEADER_KEYS = ["samsung-home-shortcut", "gear"] as const;
+export const LOUNGE_DRAWER_HEADER_KEYS = ["home-tab", ...LOUNGE_HEADER_KEYS] as const;
+
+const BRANDS = [
+  { pattern: /youtube/i, icon: "youtube", colour: "#ff0033" },
+  { pattern: /netflix/i, icon: "netflix", colour: "#e50914" },
+  { pattern: /spotify/i, icon: "spotify", colour: "#1db954" },
+  { pattern: /apple\s*tv/i, icon: "appletv", colour: "#ffffff" },
+  { pattern: /stremio/i, icon: "stremio", colour: "#b7a1ff" },
+  { pattern: /prime/i, colour: "#00a8e1" },
+  { pattern: /disney/i, colour: "#73d3ff" },
+] as const;
+
+export const loungeBrand = (name: string) => {
+  const brand = BRANDS.find(({ pattern }) => pattern.test(name));
+  return {
+    colour: brand?.colour ?? "#ffffff",
+    source: brand && "icon" in brand ? "assets/lounge/logos/" + brand.icon + ".svg" : undefined,
+  };
+};
+
+export const LOUNGE_SCENES = [
+  { id: "alpine", source: "assets/lounge/alpine.svg" },
+  { id: "dusk", source: "assets/lounge/dusk.svg" },
+  { id: "tide", source: "assets/lounge/tide.svg" },
+] as const;
+
+export const gamingSource = (sources: readonly InputSource[]) =>
+  sources.find((source) => source.type === "HDMI" && source.number === GAMING_HDMI_PORT);
+
+export const sceneForApp = (name: string) => {
+  if (/netflix|disney/i.test(name)) {
+    return "dusk";
+  }
+  if (/prime|stremio/i.test(name)) {
+    return "tide";
+  }
+  return "alpine";
+};

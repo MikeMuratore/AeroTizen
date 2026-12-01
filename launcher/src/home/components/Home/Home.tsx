@@ -6,6 +6,7 @@ import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { getHomeLayoutView } from "../../layouts/homeLayoutViews";
+import { LoungeHome } from "../../layouts/LoungeLayout/LoungeHome";
 import type { HomeEnvironment } from "../../types";
 import { AppActionsMenu } from "../AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../AppGrid/AppGrid";
@@ -72,6 +73,9 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     settings.clockLayout,
     settings.aeroClockStyle,
   ]);
+  if (settings.homeLayout === "lounge") {
+    return <LoungeHome env={env} homeIds={visibleHome} onBackdropVisibilityChange={onBackdropVisibilityChange} />;
+  }
   const homeSections = {
     apps: {
       visible: onHome && visibleHome.length > 0,

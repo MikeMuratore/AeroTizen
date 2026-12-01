@@ -1,0 +1,54 @@
+# Lounge layout
+
+This fork adds an artwork-first Home layout with a translucent floating dock,
+monochrome app logos that regain their colour on focus, and an expandable app
+drawer. It uses the existing app-launching, favourites, Samsung Home handoff and
+HDMI services.
+
+Select **Settings → Appearance → Launcher layout → Lounge**. Standard and Cinema
+remain available; existing saved preferences are preserved.
+
+- Left/Right browses the dock. OK opens the selected app.
+- Hold OK to move or remove a favourite. In All apps, hold OK to add a favourite.
+- All apps opens the drawer. Back closes it and returns focus to All apps.
+- Up reaches the Samsung Home shortcut and Settings next to the clock.
+- Gaming switches to **HDMI 2**, the port chosen for this TV. It does not change
+  picture mode, enable Game Mode, or send commands to the console.
+- Use the Samsung Home shortcut to leave through the existing watcher handoff.
+
+## Artwork and motion
+
+The three original vector landscapes have 3840 × 2160 view boxes and scale
+without source-image pixelation. They crossfade between app selections. The TV
+launcher still uses AeroTizen's 1920 × 1080 CSS canvas, scaled by the TV; this is
+not a change to the platform's native rendering resolution.
+
+Installed app icons and local TV artwork are tried first. Common apps have local
+Simple Icons fallbacks; other apps display their name when artwork is missing.
+Artwork and icon attribution are in `launcher/assets/lounge/CREDITS.md`.
+
+Performance mode and the system reduced-motion preference disable crossfades,
+focus scaling and drawer animation. The background's existing animation is
+suspended while Lounge is visible. Clock visibility, format and time zone use
+the existing preferences. Lounge keeps its status area compact and hides the
+other Home sections; switching layouts restores their existing settings.
+
+## Preview and install
+
+Run `npm ci`, then `npm run dev -- --host 0.0.0.0 --port 5173`.
+Open `http://localhost:5173/?layout=lounge` in a fresh browser session to preview
+with sample apps. Saved layout preferences take priority over this preview URL.
+Use the arrow keys, Enter and Escape as the remote. Preview apps do not control
+the TV.
+
+Build with `npm run build`. To install this fork, use the existing certificate
+and an explicit local package path:
+
+```powershell
+..\aerotizen-cli-3.2.1\aerotizen.exe --tv TV_IP install .\dist\launcher
+```
+
+Open AeroTizen on the TV and select Lounge in Appearance. Installing or updating
+with `install launcher` or `update launcher` fetches the original project's
+release instead of this local fork. Physical TV validation is separate from the
+browser checks; verify HDMI 2, Home handoff and motion on the TV after installing.
