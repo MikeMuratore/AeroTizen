@@ -23,10 +23,12 @@ export const loungeBrand = (name: string) => {
   };
 };
 
+export const LOUNGE_WALLPAPER = "assets/lounge/wallpaper.jpg";
+
 export const LOUNGE_SCENES = [
-  { id: "alpine", source: "assets/lounge/alpine.svg" },
-  { id: "dusk", source: "assets/lounge/dusk.svg" },
-  { id: "tide", source: "assets/lounge/tide.svg" },
+  { id: "alpine", tint: "rgba(25, 49, 66, 0.04)" },
+  { id: "dusk", tint: "rgba(85, 35, 55, 0.10)" },
+  { id: "tide", tint: "rgba(13, 65, 80, 0.10)" },
 ] as const;
 
 export const gamingSource = (sources: readonly InputSource[]) =>

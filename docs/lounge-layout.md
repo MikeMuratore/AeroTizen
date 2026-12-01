@@ -18,10 +18,12 @@ remain available; existing saved preferences are preserved.
 
 ## Artwork and motion
 
-The three original vector landscapes have 3840 × 2160 view boxes and scale
-without source-image pixelation. They crossfade between app selections. The TV
-launcher still uses AeroTizen's 1920 × 1080 CSS canvas, scaled by the TV; this is
-not a change to the platform's native rendering resolution.
+The owner-provided `IMG-4616.jpg` (8740 x 3948) is packaged as
+`launcher/assets/lounge/wallpaper.jpg`. It fills the screen with a centred cover
+crop; the wider original loses some content at the sides on a 16:9 panel.
+Subtle colour washes crossfade between app selections while the photo stays
+visible. The TV launcher still uses AeroTizen's 1920 x 1080 CSS canvas, scaled
+by the TV; this does not change the platform's native rendering resolution.
 
 Installed app icons and local TV artwork are tried first. Common apps have local
 Simple Icons fallbacks; other apps display their name when artwork is missing.

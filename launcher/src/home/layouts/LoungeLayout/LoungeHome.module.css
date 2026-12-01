@@ -13,6 +13,7 @@
 }
 
 .backdrop,
+.wallpaper,
 .scene,
 .shade,
 .content {
@@ -26,10 +27,13 @@
 .backdrop {
   background: #101923;
 }
-.scene {
+.wallpaper {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+}
+.scene {
   opacity: 0;
   transition: opacity calc(var(--motion-duration-viewport) * 2.5) ease;
 }

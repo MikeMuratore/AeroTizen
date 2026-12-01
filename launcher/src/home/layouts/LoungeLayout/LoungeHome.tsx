@@ -13,7 +13,13 @@ import type { HomeEnvironment } from "../../types";
 
 import { LoungeApp } from "./LoungeApp";
 import styles from "./LoungeHome.module.css";
-import { GAMING_CONTROL_KEY, GAMING_HDMI_PORT, LOUNGE_SCENES, sceneForApp } from "./loungePresentation";
+import {
+  GAMING_CONTROL_KEY,
+  GAMING_HDMI_PORT,
+  LOUNGE_SCENES,
+  LOUNGE_WALLPAPER,
+  sceneForApp,
+} from "./loungePresentation";
 
 export const LoungeHome = ({
   env,
@@ -53,13 +59,14 @@ export const LoungeHome = ({
   return (
     <div class={styles.home} data-home data-layout="lounge" data-drawer-open={drawerOpen ? "true" : "false"}>
       <div class={styles.backdrop} data-home-content aria-hidden="true">
+        <img class={styles.wallpaper} src={LOUNGE_WALLPAPER} alt="" />
         {LOUNGE_SCENES.map((art) => (
-          <img
+          <div
             key={art.id}
             class={styles.scene}
+            data-lounge-scene={art.id}
             data-active={scene === art.id ? "true" : "false"}
-            src={art.source}
-            alt=""
+            style={{ backgroundColor: art.tint }}
           />
         ))}
         <div class={styles.shade} />

@@ -1,8 +1,7 @@
 # Lounge artwork
 
-Original vector landscapes created for this AeroTizen fork.
-3840 x 2160 view boxes; resolution-independent SVG artwork.
-Redistributed under the repository MIT license.
+`wallpaper.jpg` is the project owner-provided `IMG-4616.jpg` (8740 ? 3948).
+The original file is preserved. Image rights remain with its original owner.
 
 App icon fallbacks: Simple Icons (https://simpleicons.org), CC0-1.0.
 Downloaded from https://github.com/simple-icons/simple-icons/tree/develop/icons.

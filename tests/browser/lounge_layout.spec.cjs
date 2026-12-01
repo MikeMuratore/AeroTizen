@@ -37,10 +37,10 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     await expect(apps.first()).toBeFocused();
     await expect(apps.first().locator("img")).toBeVisible();
     await expect(drawer).toHaveCount(0);
-    await expect(page.locator('img[src$="alpine.svg"]')).toHaveAttribute("data-active", "true");
+    await expect(page.locator('[data-lounge-scene="alpine"]')).toHaveAttribute("data-active", "true");
     await page.keyboard.press("ArrowRight");
     await expect(apps.nth(1)).toBeFocused();
-    await expect(page.locator('img[src$="dusk.svg"]')).toHaveAttribute("data-active", "true");
+    await expect(page.locator('[data-lounge-scene="dusk"]')).toHaveAttribute("data-active", "true");
     await expect(apps.nth(1).locator("img").locator("..")).toHaveCSS("filter", "grayscale(0)");
     await page.keyboard.press("Enter");
     await expect(page.locator("#toast")).toContainText("Would open Netflix");
