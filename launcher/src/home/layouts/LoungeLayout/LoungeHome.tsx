@@ -117,6 +117,7 @@ export const LoungeHome = ({
                   <HomeControl
                     env={env}
                     controlKey={BROWSER_CONTROL_KEY}
+                    selectOnHover
                     title={t("lounge.browser")}
                     className={styles.app + " " + styles.utility}
                   >

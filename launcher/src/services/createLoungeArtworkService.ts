@@ -1,8 +1,9 @@
 import type { InstalledApp } from "../contracts/launcher";
 import { createStore } from "../shared/state/createStore";
 
-import type { ShowArtwork } from "./loungeArtwork";
+import type { LoungeArtwork } from "./loungeArtwork";
 import {
+  artistArtworkForApp,
   artworkProvider,
   interleaveShows,
   MIN_ARTWORK_HEIGHT,
@@ -46,7 +47,7 @@ export const createLoungeArtworkService = ({
 }: Options) => {
   const store = createStore({ source: fallback, previous: "", title: "" });
   const requests = new Set<XMLHttpRequest>();
-  const cache = new Map<string, { expires: number; shows: readonly ShowArtwork[] }>();
+  const cache = new Map<string, { expires: number; shows: readonly LoungeArtwork[] }>();
   let providers: ProviderResponse | null = null;
   let generation = 0;
   let selected = "";
@@ -94,7 +95,7 @@ export const createLoungeArtworkService = ({
       xhr.onerror = xhr.ontimeout = xhr.onabort = () => finish(null);
       xhr.send();
     });
-  const display = (shows: readonly ShowArtwork[], index: number, version: number) => {
+  const display = (shows: readonly LoungeArtwork[], index: number, version: number) => {
     if (disposed || generation !== version) {
       return;
     }
@@ -119,7 +120,12 @@ export const createLoungeArtworkService = ({
       }
       clearTimeout(timer);
       image = undefined;
-      if (loaded && (!show || (next.naturalWidth >= MIN_ARTWORK_WIDTH && next.naturalHeight >= MIN_ARTWORK_HEIGHT))) {
+      if (
+        loaded &&
+        (!show ||
+          show.kind === "artist" ||
+          (next.naturalWidth >= MIN_ARTWORK_WIDTH && next.naturalHeight >= MIN_ARTWORK_HEIGHT))
+      ) {
         store.set({ source, previous: store.getSnapshot().source, title: show?.title || "" });
       } else if (show) {
         display([], 0, version);
@@ -164,7 +170,7 @@ export const createLoungeArtworkService = ({
     if (generation !== version || disposed) {
       return;
     }
-    const shows: ShowArtwork[] = [];
+    const shows: LoungeArtwork[] = [];
     const candidates = interleaveShows(recent?.results || [], popular?.results || []).slice(0, MAX_CANDIDATES);
     for (const show of candidates) {
       const images = await request<ImagesResponse>("tv/" + show.id + "/images?include_image_language=en,null");
@@ -174,6 +180,7 @@ export const createLoungeArtworkService = ({
       const backdrop = select4KBackdrop(images?.backdrops || []);
       if (backdrop) {
         shows.push({
+          kind: "show",
           source: IMAGE_BASE + backdrop.file_path,
           title: show.name,
           width: backdrop.width,
@@ -193,14 +200,19 @@ export const createLoungeArtworkService = ({
   return {
     ...store,
     select(app?: InstalledApp) {
+      const artists = artistArtworkForApp(app);
       const provider = app && artworkProvider(app);
-      const key = provider?.key || "";
+      const key = artists.length ? "apple-music-artists" : provider?.key || "";
       if (disposed || selected === key) {
         return;
       }
       selected = key;
       cancel();
       const version = generation;
+      if (artists.length) {
+        timer = setTimeout(() => display(artists, 0, version), SELECTION_DELAY_MS);
+        return;
+      }
       if (!provider || !token) {
         display([], 0, version);
         return;

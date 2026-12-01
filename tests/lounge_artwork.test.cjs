@@ -143,3 +143,31 @@ test("Artwork cancels stale lookups; missing credentials and failed requests kee
   assert.equal(noToken.getSnapshot().source, "photo.jpg");
   noToken.dispose();
 });
+
+test("Apple Music waits two seconds and cycles all three original artist photos without titles or API credentials", (context) => {
+  const { service, requests, images, tick } = harness(context, "");
+  service.select({ id: "music", name: "Apple Music" });
+  tick(1999);
+  assert.equal(images.length, 0);
+  assert.equal(service.getSnapshot().source, "photo.jpg");
+  tick(1);
+  const artists = [
+    { file: "bad-bunny.webp", width: 1960, height: 1104 },
+    { file: "drake.jpg", width: 678, height: 452 },
+    { file: "rosalia.webp", width: 1800, height: 1200 },
+  ];
+  for (const [index, artist] of artists.entries()) {
+    images[index].naturalWidth = artist.width;
+    images[index].naturalHeight = artist.height;
+    images[index].onload();
+    assert.equal(service.getSnapshot().source, "assets/lounge/artists/" + artist.file);
+    assert.equal(service.getSnapshot().title, "");
+    tick(30000);
+  }
+  assert.equal(images[3].src, "assets/lounge/artists/bad-bunny.webp");
+  service.select({ id: "youtube", name: "YouTube" });
+  assert.equal(images[3].onload, null);
+  images[4].onload();
+  assert.equal(service.getSnapshot().source, "photo.jpg");
+  assert.equal(requests.length, 0);
+});

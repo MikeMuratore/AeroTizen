@@ -25,8 +25,9 @@ export const artworkProvider = (app: InstalledApp) => {
   return PROVIDERS.find((provider) => provider.key === identity?.key || provider.pattern.test(app.name));
 };
 
-export interface ShowArtwork {
+export interface LoungeArtwork {
   readonly height: number;
+  readonly kind: "show" | "artist";
   readonly source: string;
   readonly title: string;
   readonly width: number;
@@ -70,4 +71,21 @@ export const interleaveShows = <T extends { readonly id: number }>(
     }
   }
   return [...shows.values()];
+};
+
+const ARTIST_ARTWORK: readonly LoungeArtwork[] = [
+  { kind: "artist", source: "assets/lounge/artists/bad-bunny.webp", title: "", width: 1960, height: 1104 },
+  { kind: "artist", source: "assets/lounge/artists/drake.jpg", title: "", width: 678, height: 452 },
+  { kind: "artist", source: "assets/lounge/artists/rosalia.webp", title: "", width: 1800, height: 1200 },
+];
+
+export const artistArtworkForApp = (app?: InstalledApp): readonly LoungeArtwork[] => {
+  if (!app) {
+    return [];
+  }
+  const music = appCatalog.apps.find((entry) => entry.key === "apple-music");
+  const matches =
+    /^apple\s*music$/i.test(app.name) ||
+    music?.variants.some((variant) => variant.appId === app.id || variant.storeId === app.id);
+  return matches ? ARTIST_ARTWORK : [];
 };
