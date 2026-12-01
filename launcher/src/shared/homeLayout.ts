@@ -21,7 +21,7 @@ const homeLayouts = {
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.loungeLayout",
     main: ["apps"],
-    scroll: "offset",
+    scroll: "native",
   },
   standard: {
     appArrangement: "preference",

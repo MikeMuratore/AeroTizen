@@ -114,7 +114,7 @@ export const LoungeHome = ({
           </HomeControl>
         </div>
       </header>
-      <div class={styles.content} data-home-content>
+      <div class={styles.content} data-home-content data-page={page} ref={drawerOpen ? undefined : env.viewport}>
         {!drawerOpen ? (
           <main class={styles.dockPosition} ref={env.rows}>
             <nav class={styles.dock} aria-label={t("home.homeApps")}>
@@ -153,9 +153,11 @@ export const LoungeHome = ({
                   </HomeControl>
                 ) : null}
               </HorizontalScroller>
+              <p class={styles.remoteHint}>{t("lounge.dockHint")}</p>
             </nav>
-            <LoungeMenu env={env} />
-            <p class={styles.remoteHint}>{t("lounge.dockHint")}</p>
+            <div class={styles.menuSection} data-home-scroll-anchor>
+              <LoungeMenu env={env} />
+            </div>
           </main>
         ) : (
           <section class={styles.drawer} aria-label={t("home.allApps")}>

@@ -318,7 +318,7 @@
   "lounge.closeDrawer": "Close app drawer",
   "lounge.library": "YOUR LIBRARY",
   "lounge.drawerHint": "Hold OK to add an app to your dock. Back to close.",
-  "lounge.dockHint": "LEFT / RIGHT  BROWSE     DOWN  INPUTS / SHORTCUTS     HOLD OK  ARRANGE",
+  "lounge.dockHint": "UP / DOWN  SWITCH ROWS     LEFT / RIGHT  BROWSE     HOLD OK  ARRANGE",
   "lounge.gamingPort": "{{hdmi}} {{port}}",
   "lounge.browser": "Browser",
   "lounge.weather": "Weather",

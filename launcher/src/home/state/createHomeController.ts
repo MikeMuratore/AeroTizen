@@ -229,7 +229,7 @@ export const createHomeController = (
       ];
       return {
         allRows: [header, ...(dock.length ? [dock] : []), menu],
-        scroll: "offset" as const,
+        scroll: "native" as const,
       };
     }
     if (page === "apps") {
@@ -302,7 +302,7 @@ export const createHomeController = (
     }
     if (scrollMode === "native") {
       const viewport = env.viewport.current;
-      if (viewport && !withinRow) {
+      if (viewport && (!withinRow || settings.getSnapshot().homeLayout === "lounge")) {
         const anchor = node.closest("[data-home-scroll-anchor]");
         // Align the whole rail so focus scaling cannot move its resting position.
         const offset = anchor
@@ -314,10 +314,7 @@ export const createHomeController = (
       return;
     }
     // Home's header and first row always use the top position. Avoid style/layout reads for each horizontal move.
-    if (
-      pending.page === "home" &&
-      (settings.getSnapshot().homeLayout === "lounge" || list[0].includes(selected) || list[1]?.includes(selected))
-    ) {
+    if (pending.page === "home" && (list[0].includes(selected) || list[1]?.includes(selected))) {
       update({ appsEndOffset: 0, scroll: 0 });
       return;
     }

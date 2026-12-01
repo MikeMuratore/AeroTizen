@@ -5,6 +5,7 @@
   --lounge-muted: rgba(255, 255, 255, 0.58);
   --home-side-padding: 80px;
   --home-row-clearance: 24px;
+  --lounge-dock-bottom-offset: 230px;
 
   position: relative;
   width: 1920px;
@@ -105,12 +106,13 @@
   position: absolute;
   left: 80px;
   right: 80px;
-  bottom: 42px;
+  top: calc(100% - var(--lounge-dock-bottom-offset));
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .dock {
+  position: relative;
   max-width: 100%;
   padding: 16px 28px 14px;
   border: 1px solid var(--lounge-border);
@@ -192,10 +194,29 @@
   -webkit-margin-start: 12px;
 }
 .remoteHint {
-  margin-top: 23px;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  margin-top: 16px;
+  text-align: center;
   font-size: 12px;
   letter-spacing: 2px;
   color: var(--lounge-muted);
+}
+.content[data-page="home"] {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: var(--motion-scroll-behavior);
+}
+.content::-webkit-scrollbar {
+  display: none;
+}
+.menuSection {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 80px 0;
 }
 .drawer {
   position: absolute;

@@ -53,6 +53,14 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     const dockBounds = await dock.boundingBox();
     const menuBounds = await menu.boundingBox();
     expect(menuBounds.y).toBeGreaterThan(dockBounds.y + dockBounds.height);
+    await expect(menu).not.toBeInViewport();
+    await page.mouse.move(1000, 600);
+    await page.mouse.wheel(0, 400);
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    await page.mouse.wheel(0, -400);
+    await expect(menu).not.toBeInViewport();
+    await page.keyboard.press("ArrowDown");
+    await expect(menu).toBeInViewport({ ratio: 1 });
     await menu.getByRole("button", { name: "All apps", exact: true }).click();
     await expect(drawer).toBeVisible();
     await page.keyboard.press("ArrowRight");
@@ -217,9 +225,11 @@ test("Lounge reaches the lower menu from full and empty app docks", async ({ pag
     await expect(dock.locator("[data-id]").last()).toBeInViewport({ ratio: 0.95 });
     await page.keyboard.press("ArrowDown");
     await expect(menu.getByRole("button", { name: "Open Samsung Home" })).toBeFocused();
+    await expect(menu).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("ArrowUp");
     await expect(dock.locator('[data-focused="true"]')).toHaveCount(1);
     await expect(dock.locator('[data-focused="true"]')).toBeInViewport({ ratio: 0.95 });
+    await expect(menu).not.toBeInViewport();
     await page.keyboard.press("ArrowDown");
     await expect(menu.getByRole("button", { name: "Open Samsung Home" })).toBeFocused();
     await page.keyboard.press("ArrowLeft");

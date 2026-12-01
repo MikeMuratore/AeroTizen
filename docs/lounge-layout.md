@@ -10,8 +10,9 @@ remain available; existing saved preferences are preserved.
 
 - Left/Right browses the dock. OK opens the selected app.
 - Hold OK to move or remove a favourite. In All apps, hold OK to add a favourite.
-- Down moves from the app dock to the separate Inputs and Shortcuts menu.
-  Up moves back to the nearest visible app.
+- Inputs and Shortcuts start below the screen edge. Down from the app dock
+  scrolls them into view. Up returns to the nearest visible app and scrolls
+  the menu below the edge again. Mouse-wheel and touch scrolling also work.
 - All apps in Shortcuts opens the drawer. Back closes it and returns focus to All apps.
 - Inputs includes Live TV and available HDMI ports, with Gaming assigned to HDMI 2.
   Shortcuts includes All apps, Home settings and Samsung Home.
