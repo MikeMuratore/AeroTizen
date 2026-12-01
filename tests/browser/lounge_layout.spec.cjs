@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
         "aerotizen.settings.v1",
         JSON.stringify({
           homeLayout: "lounge",
-          home: ["demo0", "demo1", "demo3", "demo6"],
+          home: ["demo0", "demo8", "demo1", "demo3", "demo6"],
           showWeather: false,
           showDate: false,
           background: "black",
@@ -35,6 +35,7 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
   const drawer = page.getByRole("region", { name: "All apps", exact: true });
 
   await test.step("Remote focus colours the selected logo and changes the artwork", async () => {
+    await expect(dock.locator('[data-id="demo8"]')).toHaveCount(0);
     await expect(apps.first()).toBeFocused();
     await expect(apps.first().locator("img")).toBeVisible();
     await expect(drawer).toHaveCount(0);

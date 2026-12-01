@@ -1,4 +1,5 @@
 import type { InputSource, InstalledApp } from "../../../contracts/launcher";
+import { appCatalog } from "../../../shared/apps/appCatalog";
 import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
 
 export const GAMING_HDMI_PORT = 2;
@@ -72,3 +73,9 @@ export const sceneForApp = (name: string) => {
   }
   return "alpine";
 };
+
+const APPLE_TV_VARIANTS = appCatalog.apps.find((app) => app.key === "apple-tv")?.variants || [];
+
+export const isLoungeDockApp = (id: string, app?: InstalledApp) =>
+  !APPLE_TV_VARIANTS.some((variant) => variant.appId === id || variant.storeId === id) &&
+  !/^apple\s*tv(?:\+)?$/i.test(app?.name.trim() || "");

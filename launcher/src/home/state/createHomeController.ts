@@ -11,6 +11,7 @@ import {
   GAMING_CONTROL_KEY,
   GAMING_HDMI_PORT,
   gamingSource,
+  isLoungeDockApp,
   LOUNGE_HEADER_KEYS,
   LOUNGE_SAMSUNG_HOME_CONTROL_KEY,
   LOUNGE_SETTINGS_CONTROL_KEY,
@@ -177,7 +178,9 @@ export const createHomeController = (
       (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]);
     // Movement must address the same visible IDs as the grid, not stale saved apps.
     return saved.filter(
-      (id) => id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || runtime.apps.byId(id),
+      (id) =>
+        (settings.getSnapshot().homeLayout !== "lounge" || isLoungeDockApp(id, runtime.apps.byId(id) || undefined)) &&
+        (id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || runtime.apps.byId(id)),
     );
   };
   const ids = () =>

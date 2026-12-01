@@ -7,6 +7,7 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { getHomeLayoutView } from "../../layouts/homeLayoutViews";
 import { LoungeHome } from "../../layouts/LoungeLayout/LoungeHome";
+import { isLoungeDockApp } from "../../layouts/LoungeLayout/loungePresentation";
 import type { HomeEnvironment } from "../../types";
 import { AppActionsMenu } from "../AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../AppGrid/AppGrid";
@@ -37,7 +38,13 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const scrollMode = onHome ? definition.scroll : "offset";
   const home = draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]);
   const visibleHome = home.filter(
-    (id) => id === env.runtime.config.FIREPLACE_ID || !ready || apps.some((app) => app.id === id),
+    (id) =>
+      (settings.homeLayout !== "lounge" ||
+        isLoungeDockApp(
+          id,
+          apps.find((app) => app.id === id),
+        )) &&
+      (id === env.runtime.config.FIREPLACE_ID || !ready || apps.some((app) => app.id === id)),
   );
   const showContinueWatching = onHome && settings.continueWatching && items.length > 0;
   const dockInputs =
