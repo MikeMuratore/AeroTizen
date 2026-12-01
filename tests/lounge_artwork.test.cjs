@@ -22,12 +22,13 @@ test("Artwork matches streaming providers, interleaves unique new/popular shows,
   assert.equal(select4KBackdrop(images.slice(0, 2)), undefined);
 });
 
-const harness = (context, token = "test-token") => {
+const harness = (context, token = "test-token", wallpapers = []) => {
   context.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.UTC(2026, 10, 30) });
   const requests = [];
   const images = [];
   const service = createLoungeArtworkService({
     fallback: "photo.jpg",
+    wallpapers,
     token,
     createRequest() {
       const xhr = {
@@ -170,5 +171,43 @@ test("Apple Music waits two seconds and cycles two artist photos every ten secon
   assert.equal(images[2].onload, null);
   images[3].onload();
   assert.equal(service.getSnapshot().source, "photo.jpg");
+  assert.equal(requests.length, 0);
+});
+
+test("Personal wallpapers rotate every thirty seconds, pause for previews, skip failed images and stop on disposal", (context) => {
+  const wallpapers = ["photo.jpg", "kawai.jpg", "puerto-rico.jpg", "san-francisco.jpg"].map((source) => ({
+    kind: "wallpaper",
+    source,
+    title: "",
+    width: 2752,
+    height: 1536,
+  }));
+  const { service, requests, images, tick } = harness(context, "", wallpapers);
+  tick(29999);
+  assert.equal(images.length, 0);
+  tick(1);
+  for (const [index, source] of ["kawai.jpg", "puerto-rico.jpg", "san-francisco.jpg", "photo.jpg"].entries()) {
+    assert.equal(images[index].src, source);
+    images[index].onload();
+    assert.equal(service.getSnapshot().source, source);
+    assert.equal(service.getSnapshot().title, "");
+    if (index < 3) tick(30000);
+  }
+  service.select({ id: "music", name: "Apple Music" });
+  tick(2000);
+  images[4].onload();
+  assert.equal(service.getSnapshot().source, "assets/lounge/artists/bad-bunny.jpg");
+  service.select({ id: "youtube", name: "YouTube" });
+  images[5].onload();
+  assert.equal(service.getSnapshot().source, "photo.jpg");
+  tick(30000);
+  assert.equal(images[6].src, "kawai.jpg");
+  images[6].onerror();
+  tick(30000);
+  assert.equal(images[7].src, "puerto-rico.jpg");
+  service.dispose();
+  assert.equal(images[7].onload, null);
+  tick(60000);
+  assert.equal(images.length, 8);
   assert.equal(requests.length, 0);
 });

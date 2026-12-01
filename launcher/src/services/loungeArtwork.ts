@@ -27,7 +27,7 @@ export const artworkProvider = (app: InstalledApp) => {
 
 export interface LoungeArtwork {
   readonly height: number;
-  readonly kind: "show" | "artist";
+  readonly kind: "show" | "artist" | "wallpaper";
   readonly source: string;
   readonly title: string;
   readonly width: number;

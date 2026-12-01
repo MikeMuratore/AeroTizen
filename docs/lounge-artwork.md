@@ -7,6 +7,11 @@ JustWatch availability data. These are TMDB popularity rankings, not the service
 own Top 10 list. Netflix, Prime Video, Disney+, Hulu, Max, Paramount+ and Crunchyroll
 are supported. Other apps and inputs use the personal photo.
 
+The personal background cycles through Yosemite, Kawai, Puerto Rico and San Francisco
+every 30 seconds with a crossfade and no title. App previews pause that rotation;
+returning to the personal background starts again from Yosemite. The personal
+wallpapers work without an API credential.
+
 Apple Music uses the supplied Bad Bunny and Rosalía photos. These local images
 follow the same two-second delay and crossfade, rotating every 10 seconds,
 with no title. They work without a TMDB credential and retain their original

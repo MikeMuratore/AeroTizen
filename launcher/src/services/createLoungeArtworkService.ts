@@ -29,6 +29,7 @@ interface Options {
   createRequest?(): XMLHttpRequest;
   fallback: string;
   token?: string;
+  wallpapers?: readonly LoungeArtwork[];
 }
 interface ProviderResponse {
   results: { provider_id: number; provider_name: string }[];
@@ -42,6 +43,7 @@ interface ImagesResponse {
 
 export const createLoungeArtworkService = ({
   fallback,
+  wallpapers = [],
   token = typeof __TMDB_READ_ACCESS_TOKEN__ === "string" ? __TMDB_READ_ACCESS_TOKEN__ : "",
   createRequest = () => new XMLHttpRequest(),
   createImage = () => new Image(),
@@ -125,12 +127,13 @@ export const createLoungeArtworkService = ({
       if (
         loaded &&
         (!show ||
-          show.kind === "artist" ||
+          show.kind !== "show" ||
           (next.naturalWidth >= MIN_ARTWORK_WIDTH && next.naturalHeight >= MIN_ARTWORK_HEIGHT))
       ) {
         store.set({ source, previous: store.getSnapshot().source, title: show?.title || "" });
       } else if (show) {
-        display([], 0, version);
+        const remaining = show.kind === "wallpaper" ? shows.filter((item) => item.source !== source) : wallpapers;
+        display(remaining, 0, version);
         return;
       }
       if (shows.length > 1) {
@@ -157,7 +160,7 @@ export const createLoungeArtworkService = ({
       .map((item) => item.provider_id)
       .join("|");
     if (!ids) {
-      display([], 0, version);
+      display(wallpapers, 0, version);
       return;
     }
     const query =
@@ -197,8 +200,10 @@ export const createLoungeArtworkService = ({
     if (shows.length) {
       cache.set(provider.key, { expires: Date.now() + CACHE_LIFETIME_MS, shows });
     }
-    display(shows, 0, version);
+    display(shows.length ? shows : wallpapers, 0, version);
   };
+  // Start the personal slideshow even when the first highlighted app has no preview.
+  display(wallpapers, 0, generation);
   return {
     ...store,
     select(app?: InstalledApp) {
@@ -216,11 +221,11 @@ export const createLoungeArtworkService = ({
         return;
       }
       if (!provider || !token) {
-        display([], 0, version);
+        display(wallpapers, 0, version);
         return;
       }
       timer = setTimeout(() => {
-        void lookup(provider, version).catch(() => display([], 0, version));
+        void lookup(provider, version).catch(() => display(wallpapers, 0, version));
       }, SELECTION_DELAY_MS);
     },
     dispose() {

@@ -3,12 +3,15 @@ import { useEffect, useMemo } from "preact/hooks";
 import type { InstalledApp } from "../../../../contracts/launcher";
 import { createLoungeArtworkService } from "../../../../services/createLoungeArtworkService";
 import { useStore } from "../../../../shared/hooks/useStore";
-import { LOUNGE_WALLPAPER } from "../loungePresentation";
+import { LOUNGE_WALLPAPER, LOUNGE_WALLPAPERS } from "../loungePresentation";
 
 import styles from "./LoungeBackdrop.module.css";
 
 export const LoungeBackdrop = ({ app, showTitle = true }: { app?: InstalledApp; showTitle?: boolean }) => {
-  const service = useMemo(() => createLoungeArtworkService({ fallback: LOUNGE_WALLPAPER }), []);
+  const service = useMemo(
+    () => createLoungeArtworkService({ fallback: LOUNGE_WALLPAPER, wallpapers: LOUNGE_WALLPAPERS }),
+    [],
+  );
   const { source, previous, title } = useStore(service);
   useEffect(() => () => service.dispose(), [service]);
   useEffect(() => service.select(app), [service, app]);

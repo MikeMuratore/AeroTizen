@@ -1,4 +1,5 @@
 import type { InputSource, InstalledApp } from "../../../contracts/launcher";
+import type { LoungeArtwork } from "../../../services/loungeArtwork";
 import { appCatalog } from "../../../shared/apps/appCatalog";
 import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
 
@@ -55,6 +56,12 @@ export const loungeBrand = (name: string) => {
 };
 
 export const LOUNGE_WALLPAPER = "assets/lounge/wallpaper.jpg";
+export const LOUNGE_WALLPAPERS: readonly LoungeArtwork[] = [
+  { kind: "wallpaper", source: LOUNGE_WALLPAPER, title: "", width: 8740, height: 3948 },
+  { kind: "wallpaper", source: "assets/lounge/wallpapers/kawai.jpg", title: "", width: 2752, height: 1536 },
+  { kind: "wallpaper", source: "assets/lounge/wallpapers/puerto-rico.jpg", title: "", width: 2752, height: 1536 },
+  { kind: "wallpaper", source: "assets/lounge/wallpapers/san-francisco.jpg", title: "", width: 2752, height: 1536 },
+];
 
 export const gamingSource = (sources: readonly InputSource[]) =>
   sources.find((source) => source.type === "HDMI" && source.number === GAMING_HDMI_PORT);
