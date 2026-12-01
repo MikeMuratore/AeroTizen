@@ -38,6 +38,8 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     await expect(dock.locator('[data-id="demo8"]')).toHaveCount(0);
     await expect(apps.first()).toBeFocused();
     await expect(apps.first().locator("img")).toBeVisible();
+    await expect(apps.first().locator("img")).toHaveAttribute("src", "assets/lounge/logos/youtube.svg");
+    await expect(dock.locator('[data-id="demo1"] img')).toHaveAttribute("src", "assets/lounge/logos/netflix.svg");
     await expect(drawer).toHaveCount(0);
     await expect(page.locator("[data-lounge-backdrop] img").last()).toHaveAttribute(
       "src",

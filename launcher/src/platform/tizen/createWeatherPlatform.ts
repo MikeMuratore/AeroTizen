@@ -1,6 +1,6 @@
 import type { WeatherPlatform } from "../../contracts/status";
 
-const REQUEST_TIMEOUT_MS = 8000;
+const REQUEST_TIMEOUT_MS = 15000;
 
 // Keep XMLHttpRequest for the supported TV engines; the service receives only parsed data and cancellation.
 export const createWeatherPlatform = (host: { XMLHttpRequest: typeof XMLHttpRequest }): WeatherPlatform => ({

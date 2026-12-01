@@ -20,6 +20,28 @@ const london = {
 const boston = { name: "Boston", latitude: 42.3584, longitude: -71.0598, country_code: "US" };
 const conditions = (temp = 12) => ({ current: { temperature_2m: temp, weather_code: 3 } });
 
+test("Missing weather retries after thirty seconds, without duplicating pending or successful requests", () => {
+  const h = harness({ settings: { homeLayout: "lounge", showWeather: true, tempUnit: "F" } });
+  h.start();
+  assert.equal(h.requests[0].timeout, 15000);
+  h.requests[0].ontimeout();
+  h.advance(29999);
+  h.tick();
+  assert.equal(h.requests.length, 1);
+  h.advance(1);
+  h.tick();
+  assert.equal(h.requests.length, 2);
+  h.advance(30000);
+  h.tick();
+  assert.equal(h.requests.length, 2);
+  h.requests[1].respond(conditions(54));
+  h.advance(30000);
+  h.tick();
+  assert.equal(h.requests.length, 2);
+  assert.equal(h.weather.getSnapshot().temperature, 54);
+  h.weather.dispose();
+});
+
 function harness({ saved, settings = {}, blockedStorage = false, now = NOW } = {}) {
   const requests = [],
     intervals = new Map(),

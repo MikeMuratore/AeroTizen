@@ -14,7 +14,7 @@ import { loungeBrand } from "./loungePresentation";
 export const LoungeApp = ({ env, app }: { env: HomeEnvironment; app: InstalledApp }) => {
   const presentation = env.describe(app);
   const brand = loungeBrand(app.name);
-  const sources = [presentation.appIcon, ...presentation.artwork, brand.source].filter((source): source is string =>
+  const sources = [brand.source, presentation.appIcon, ...presentation.artwork].filter((source): source is string =>
     Boolean(source),
   );
   const artwork = useImageSequence(sources, true);
@@ -30,7 +30,7 @@ export const LoungeApp = ({ env, app }: { env: HomeEnvironment; app: InstalledAp
       moving={moving}
       selectOnHover
     >
-      <span class={styles.logo} style={{ color: brand.colour }}>
+      <span class={styles.logo} data-brand={brand.source ? "true" : undefined} style={{ color: brand.colour }}>
         {artwork.src && !fireplace ? (
           <img
             ref={artwork.ref}

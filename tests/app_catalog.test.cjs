@@ -180,16 +180,19 @@ test("preloaded Apple TV resolves artwork by its verified ID", () => {
   }
 });
 
-test("preloaded Apple TV passes discovery and uses its store ID in the watcher inventory", () => {
+test("preloaded Apple Music passes discovery and uses its store ID in the watcher inventory", () => {
   const { A } = runtime();
-  const appleTV = {
-    id: "com.samsung.tv.aria-video",
-    packageId: "com.samsung.tv.aria-video",
-    name: "Apple TV",
-    iconPath: "apple-tv.png",
+  const appleMusic = {
+    id: "org.tizen.apple.apple-music",
+    packageId: "org.tizen.apple.apple-music",
+    name: "Apple Music",
+    iconPath: "apple-music.png",
     show: true,
   };
-  const installed = [appleTV, { id: "unrelated.native", packageId: "unrelated.native", name: "Apple TV", show: true }];
+  const installed = [
+    appleMusic,
+    { id: "unrelated.native", packageId: "unrelated.native", name: "Apple Music", show: true },
+  ];
   A.config = launcherConfig;
   A.tizen = {
     application: {
@@ -200,7 +203,7 @@ test("preloaded Apple TV passes discovery and uses its store ID in the watcher i
   };
   const context = vm.createContext({ window: { AeroTizen: A }, AeroTizen: A });
   installApps(context);
-  assert.equal(A.config.STORE_PACKAGE.test(appleTV.packageId), false);
+  assert.equal(A.config.STORE_PACKAGE.test(appleMusic.packageId), false);
   let loaded = false;
   A.apps.load(() => {
     loaded = true;
@@ -208,11 +211,11 @@ test("preloaded Apple TV passes discovery and uses its store ID in the watcher i
   assert.equal(loaded, true);
   assert.deepEqual(
     Array.from(A.apps.getSnapshot().all, (app) => ({ ...app })),
-    [{ id: appleTV.id, name: "Apple TV", icon: "apple-tv.png" }],
+    [{ id: appleMusic.id, name: "Apple Music", icon: "apple-music.png" }],
   );
-  assert.deepEqual(Array.from(A.apps.getSnapshot().realIds), ["3201807016597"]);
+  assert.deepEqual(Array.from(A.apps.getSnapshot().realIds), ["3201908019041"]);
 
-  appleTV.show = false;
+  appleMusic.show = false;
   A.apps.load(() => {});
   assert.equal(A.apps.getSnapshot().all.length, 0);
   assert.equal(A.apps.getSnapshot().realIds.length, 0);

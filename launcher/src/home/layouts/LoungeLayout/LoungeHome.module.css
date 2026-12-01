@@ -118,11 +118,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: grayscale(1) brightness(0) invert(1);
+  filter: grayscale(1);
   opacity: 0.65;
   transition:
     filter var(--motion-duration-focus),
     opacity var(--motion-duration-focus);
+}
+.logo[data-brand="true"] {
+  filter: grayscale(1) brightness(0) invert(1);
 }
 .logo > img {
   max-width: 100%;

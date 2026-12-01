@@ -28,7 +28,7 @@
       "name": "Apple Music",
       "variants": [
         {
-          "appId": "org.tizen.apple.applemusic",
+          "appId": "org.tizen.apple.apple-music",
           "storeId": "3201908019041",
           "preloaded": true
         }

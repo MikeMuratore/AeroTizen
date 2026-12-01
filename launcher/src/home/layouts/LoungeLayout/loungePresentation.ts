@@ -43,8 +43,8 @@ const BRANDS = [
   { pattern: /apple\s*music/i, icon: "applemusic", colour: "#fa243c" },
   { pattern: /apple\s*tv/i, icon: "appletv", colour: "#ffffff" },
   { pattern: /stremio/i, icon: "stremio", colour: "#b7a1ff" },
-  { pattern: /prime/i, colour: "#00a8e1" },
-  { pattern: /disney/i, colour: "#73d3ff" },
+  { pattern: /prime/i, icon: "primevideo", colour: "#00a8e1" },
+  { pattern: /disney/i, icon: "disneyplus", colour: "#73d3ff" },
 ] as const;
 
 export const loungeBrand = (name: string) => {

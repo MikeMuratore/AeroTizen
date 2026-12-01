@@ -20,6 +20,7 @@ import {
 
 const CACHE_KEY = "aerotizen.weather.v2";
 const REFRESH_INTERVAL_MS = 20 * 60 * 1000;
+const FAILED_REFRESH_RETRY_MS = 30000;
 
 interface WeatherOptions {
   readonly fetch: boolean;
@@ -350,7 +351,21 @@ export const createWeatherService = ({
       }
       unsubscribers.push(
         settings.subscribe(reconcile),
-        clock.subscribe(() => publish()),
+        clock.subscribe(() => {
+          publish();
+          const opt = options();
+          if (
+            !disposed &&
+            started &&
+            opt.visible &&
+            !validReading(opt) &&
+            !automaticRequests.size &&
+            lastRefresh &&
+            now() - lastRefresh.at >= FAILED_REFRESH_RETRY_MS
+          ) {
+            refresh();
+          }
+        }),
       );
       reconcile();
     },
