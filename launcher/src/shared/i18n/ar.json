@@ -322,7 +322,7 @@
   "lounge.closeDrawer": "Close app drawer",
   "lounge.library": "YOUR LIBRARY",
   "lounge.drawerHint": "Hold OK to add an app to your dock. Back to close.",
-  "lounge.dockHint": "LEFT / RIGHT  BROWSE     OK  OPEN     HOLD OK  ARRANGE",
+  "lounge.dockHint": "LEFT / RIGHT  BROWSE     DOWN  INPUTS / SHORTCUTS     HOLD OK  ARRANGE",
   "lounge.brand": "{{appName}}",
   "lounge.gamingPort": "{{hdmi}} {{port}}",
   "lounge.browser": "Browser",
@@ -331,5 +331,10 @@
   "lounge.degrees": "°",
   "lounge.sunset": "Sunset",
   "lounge.forecastUnavailable": "Hourly forecast unavailable",
-  "lounge.weatherCredit": "Open-Meteo"
+  "lounge.weatherCredit": "Open-Meteo",
+  "lounge.menu": "Inputs and shortcuts",
+  "lounge.shortcuts": "Shortcuts",
+  "lounge.input": "Input",
+  "lounge.homeSettings": "Home settings",
+  "lounge.openSamsungHome": "Open {{samsung}} Home"
 }

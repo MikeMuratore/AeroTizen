@@ -30,6 +30,7 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
   await page.goto("/");
   await page.waitForFunction(() => AeroTizen.apps?.getSnapshot().ready);
   const dock = page.locator("#lounge-dock");
+  const menu = page.getByRole("navigation", { name: "Inputs and shortcuts" });
   const apps = dock.locator("[data-id]");
   const drawer = page.getByRole("region", { name: "All apps", exact: true });
 
@@ -46,8 +47,13 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     await expect(page.locator("#toast")).toContainText("Would open Netflix");
   });
 
-  await test.step("The drawer launches apps and Back restores focus to its dock button", async () => {
-    await dock.getByRole("button", { name: "All apps", exact: true }).click();
+  await test.step("The lower menu sits below the app dock and Back restores the drawer shortcut", async () => {
+    await expect(dock.getByRole("button", { name: "All apps", exact: true })).toHaveCount(0);
+    await expect(dock.getByRole("button", { name: "Play on HDMI 2" })).toHaveCount(0);
+    const dockBounds = await dock.boundingBox();
+    const menuBounds = await menu.boundingBox();
+    expect(menuBounds.y).toBeGreaterThan(dockBounds.y + dockBounds.height);
+    await menu.getByRole("button", { name: "All apps", exact: true }).click();
     await expect(drawer).toBeVisible();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator("#grid > [data-id]").first()).toBeFocused();
@@ -55,7 +61,7 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     await expect(page.locator("#toast")).toContainText("Would open");
     await page.keyboard.press("Escape");
     await expect(drawer).toHaveCount(0);
-    await expect(dock.getByRole("button", { name: "All apps", exact: true })).toBeFocused();
+    await expect(menu.getByRole("button", { name: "All apps", exact: true })).toBeFocused();
   });
 
   await test.step("The dock browser launches Samsung's browser without duplicating a favourite", async () => {
@@ -72,23 +78,24 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
       }),
     );
     await expect(dock.getByRole("button", { name: "Browser", exact: true })).toHaveCount(1);
-    await dock.getByRole("button", { name: "All apps", exact: true }).click();
+    await menu.getByRole("button", { name: "All apps", exact: true }).click();
     await page.keyboard.press("Escape");
   });
 
-  await test.step("The gaming shortcut uses HDMI 2 and settings restores dock focus", async () => {
+  await test.step("The gaming shortcut uses HDMI 2 and settings restores menu focus", async () => {
     await page.evaluate(() => {
       window.loungeSources = [];
       AeroTizen.inputs.show = (source) => window.loungeSources.push({ type: source.type, number: source.number });
     });
     await page.keyboard.press("ArrowLeft");
-    await expect(dock.getByRole("button", { name: "Play on HDMI 2" })).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(menu.getByRole("button", { name: "Play on HDMI 2" })).toBeFocused();
     await page.keyboard.press("Enter");
     expect(await page.evaluate(() => window.loungeSources)).toEqual([{ type: "HDMI", number: 2 }]);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(page.locator("#editor")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(dock.getByRole("button", { name: "Play on HDMI 2" })).toBeFocused();
+    await expect(menu.getByRole("button", { name: "Play on HDMI 2" })).toBeFocused();
     await page.reload();
     await expect(page.locator("[data-home]")).toHaveAttribute("data-layout", "lounge");
     expect(errors).toEqual([]);
@@ -125,7 +132,7 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     const weatherBounds = await weather.boundingBox();
     const homeBounds = await page.getByRole("button", { name: "Samsung Home", exact: true }).boundingBox();
     expect(weatherBounds.x + weatherBounds.width).toBeLessThan(homeBounds.x);
-    await dock.getByRole("button", { name: "All apps", exact: true }).click();
+    await menu.getByRole("button", { name: "All apps", exact: true }).click();
     const drawerBounds = await drawer.boundingBox();
     expect(weatherBounds.y + weatherBounds.height).toBeLessThan(drawerBounds.y);
     await page.keyboard.press("Escape");
@@ -141,11 +148,12 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
   });
 });
 
-test("Lounge keeps utility controls reachable with a full or empty dock", async ({ page }) => {
+test("Lounge reaches the lower menu from full and empty app docks", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => AeroTizen.apps?.getSnapshot().ready);
   const dock = page.locator("#lounge-dock");
-  await test.step("An overflowing dock reveals the game and drawer shortcuts", async () => {
+  const menu = page.getByRole("navigation", { name: "Inputs and shortcuts" });
+  await test.step("An overflowing dock scrolls apps and Down reaches the separate menu", async () => {
     await page.evaluate(() =>
       AeroTizen.settings.update({
         home: [
@@ -159,16 +167,29 @@ test("Lounge keeps utility controls reachable with a full or empty dock", async 
     );
     await expect(dock.locator("[data-id]").first()).toBeFocused();
     const count = await dock.locator("[data-id]").count();
-    for (let index = 0; index < count; index++) await page.keyboard.press("ArrowRight");
-    await expect(dock.getByRole("button", { name: "Play on HDMI 2" })).toBeFocused();
-    await expect(dock.getByRole("button", { name: "Play on HDMI 2" })).toBeInViewport({ ratio: 0.95 });
-    await page.keyboard.press("ArrowRight");
-    await expect(dock.getByRole("button", { name: "All apps", exact: true })).toBeInViewport({ ratio: 0.95 });
+    for (let index = 0; index < count - 1; index++) await page.keyboard.press("ArrowRight");
+    await expect(dock.locator("[data-id]").last()).toBeFocused();
+    await expect(dock.locator("[data-id]").last()).toBeInViewport({ ratio: 0.95 });
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.getByRole("button", { name: "Open Samsung Home" })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(dock.locator('[data-focused="true"]')).toHaveCount(1);
+    await expect(dock.locator('[data-focused="true"]')).toBeInViewport({ ratio: 0.95 });
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.getByRole("button", { name: "Open Samsung Home" })).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(menu.getByRole("button", { name: "Home settings" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#editor")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu.getByRole("button", { name: "Home settings" })).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(menu.getByRole("button", { name: "All apps", exact: true })).toBeFocused();
   });
   await test.step("An empty dock still opens the drawer and respects reduced motion", async () => {
     await page.evaluate(() => AeroTizen.settings.update({ home: [], performanceMode: true }));
     await expect(dock.locator("[data-id]")).toHaveCount(0);
-    await expect(dock.getByRole("button", { name: "All apps", exact: true })).toBeFocused();
+    await expect(menu.getByRole("button", { name: "All apps", exact: true })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("region", { name: "All apps", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "All apps", exact: true })).toHaveCSS("animation-duration", "0s");

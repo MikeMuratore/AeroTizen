@@ -4,6 +4,29 @@ import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
 export const GAMING_HDMI_PORT = 2;
 export const GAMING_CONTROL_KEY = "lounge-gaming";
 export const BROWSER_CONTROL_KEY = "lounge-browser";
+export const LOUNGE_SETTINGS_CONTROL_KEY = "lounge-settings";
+export const LOUNGE_SAMSUNG_HOME_CONTROL_KEY = "lounge-samsung-home";
+export const LOUNGE_SHORTCUT_KEYS = ["apps-tab", LOUNGE_SETTINGS_CONTROL_KEY, LOUNGE_SAMSUNG_HOME_CONTROL_KEY] as const;
+
+export const loungeInputItems = (inputs: readonly InputSource[]) => {
+  const ordered = [...inputs].sort((left, right) => {
+    if (left.type === "TV" && right.type !== "TV") {
+      return -1;
+    }
+    if (right.type === "TV" && left.type !== "TV") {
+      return 1;
+    }
+    return left.type.localeCompare(right.type) || (left.number ?? 0) - (right.number ?? 0);
+  });
+  const items: readonly { readonly key: string; readonly source?: InputSource }[] = ordered.map((source) => ({
+    key:
+      source.type === "HDMI" && source.number === GAMING_HDMI_PORT
+        ? GAMING_CONTROL_KEY
+        : "input:" + source.type + ":" + source.number,
+    source,
+  }));
+  return items.some((item) => item.key === GAMING_CONTROL_KEY) ? items : [...items, { key: GAMING_CONTROL_KEY }];
+};
 export const browserShortcutKeys = (apps: readonly InstalledApp[], home: readonly string[]) =>
   apps.some((app) => app.id === SAMSUNG_BROWSER_APP_ID) && !home.includes(SAMSUNG_BROWSER_APP_ID)
     ? [BROWSER_CONTROL_KEY]

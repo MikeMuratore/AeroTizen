@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUp, Gamepad2, Globe, House, LayoutGrid, Settings } from "lucide-preact";
+import { ArrowLeft, ArrowUp, Globe, House, Settings } from "lucide-preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 
 import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
@@ -15,6 +15,7 @@ import type { HomeEnvironment } from "../../types";
 
 import { LoungeApp } from "./LoungeApp";
 import styles from "./LoungeHome.module.css";
+import { LoungeMenu } from "./LoungeMenu/LoungeMenu";
 import {
   BROWSER_CONTROL_KEY,
   browserShortcutKeys,
@@ -166,31 +167,9 @@ export const LoungeHome = ({
                     <span class={styles.appName}>{t("lounge.browser")}</span>
                   </HomeControl>
                 ) : null}
-                <HomeControl
-                  env={env}
-                  controlKey={GAMING_CONTROL_KEY}
-                  title={t("lounge.gamingHint", { port: GAMING_HDMI_PORT })}
-                  className={styles.app + " " + styles.utility}
-                >
-                  <span class={styles.logo}>
-                    <Icon icon={Gamepad2} />
-                  </span>
-                  <span class={styles.appName}>{t("lounge.gaming")}</span>
-                  <span class={styles.port}>{t("lounge.gamingPort", { port: GAMING_HDMI_PORT })}</span>
-                </HomeControl>
-                <HomeControl
-                  env={env}
-                  controlKey="apps-tab"
-                  title={t("home.allApps")}
-                  className={styles.app + " " + styles.utility}
-                >
-                  <span class={styles.logo}>
-                    <Icon icon={LayoutGrid} />
-                  </span>
-                  <span class={styles.appName}>{t("home.allApps")}</span>
-                </HomeControl>
               </HorizontalScroller>
             </nav>
+            <LoungeMenu env={env} />
             <p class={styles.remoteHint}>{t("lounge.dockHint")}</p>
           </main>
         ) : (
