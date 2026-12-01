@@ -153,7 +153,6 @@ export const LoungeHome = ({
                   </HomeControl>
                 ) : null}
               </HorizontalScroller>
-              <p class={styles.remoteHint}>{t("lounge.dockHint")}</p>
             </nav>
             <div class={styles.menuSection} data-home-scroll-anchor>
               <LoungeMenu env={env} />

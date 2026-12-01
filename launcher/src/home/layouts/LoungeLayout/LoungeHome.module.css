@@ -193,17 +193,6 @@
 .utility {
   -webkit-margin-start: 12px;
 }
-.remoteHint {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  margin-top: 16px;
-  text-align: center;
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: var(--lounge-muted);
-}
 .content[data-page="home"] {
   overflow-y: auto;
   overflow-x: hidden;
