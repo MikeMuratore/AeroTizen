@@ -20,7 +20,6 @@ import {
   BROWSER_CONTROL_KEY,
   browserShortcutKeys,
   GAMING_CONTROL_KEY,
-  GAMING_HDMI_PORT,
   LOUNGE_SCENES,
   LOUNGE_WALLPAPER,
   sceneForApp,
@@ -62,7 +61,6 @@ export const LoungeHome = ({
       setScene("alpine");
     }
   }, [selected, selectedApp]);
-  const title = selectedApp ? env.describe(selectedApp).title : t("lounge.ready");
   return (
     <div
       class={styles.home}
@@ -85,10 +83,6 @@ export const LoungeHome = ({
         <div class={styles.shade} />
       </div>
       <header class={styles.header} data-home-header>
-        <span class={styles.wordmark}>
-          {t("lounge.brand")}
-          <small>{t("appearance.loungeLayout")}</small>
-        </span>
         <div class={styles.tools}>
           <WeatherCard weather={weather} settings={settings} now={time.timestamp} />
           {drawerOpen ? (
@@ -119,17 +113,6 @@ export const LoungeHome = ({
         </div>
       </header>
       <div class={styles.content} data-home-content>
-        <div class={styles.caption} hidden={drawerOpen}>
-          <span class={styles.eyebrow}>
-            {selected === GAMING_CONTROL_KEY ? t("lounge.gameNight") : t("lounge.yourSpace")}
-          </span>
-          <h1>{selected === GAMING_CONTROL_KEY ? t("lounge.gaming") : title}</h1>
-          <p>
-            {selected === GAMING_CONTROL_KEY
-              ? t("lounge.gamingHint", { port: GAMING_HDMI_PORT })
-              : t("lounge.selectHint")}
-          </p>
-        </div>
         {!drawerOpen ? (
           <main class={styles.dockPosition} ref={env.rows}>
             <nav class={styles.dock} aria-label={t("home.homeApps")}>
