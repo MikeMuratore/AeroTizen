@@ -1,0 +1,58 @@
+.anchor {
+  position: relative;
+}
+.anchor > .button {
+  width: auto;
+  min-width: 176px;
+  padding: 0 16px;
+  border-radius: 27px;
+}
+.backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.12);
+}
+.popover {
+  position: absolute;
+  top: 68px;
+  right: 0;
+  z-index: 2;
+  animation: forecast-enter var(--motion-duration-enter) ease-out;
+}
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--lounge-border);
+  border-radius: 50%;
+  color: var(--lounge-text);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+.close > svg {
+  width: 17px;
+  height: 17px;
+}
+.close:focus {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+}
+@keyframes forecast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

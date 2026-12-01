@@ -1,0 +1,26 @@
+.summary {
+  --weather-icon-sun: #ffe16a;
+  --weather-icon-cloud: #f0f8ff;
+  --weather-icon-rain: #c6ecff;
+  --weather-icon-snow: #edf7ff;
+
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.summary > :not([hidden]) ~ :not([hidden]) {
+  -webkit-margin-start: 10px;
+}
+.icon {
+  display: flex;
+  align-items: center;
+}
+.icon > svg {
+  width: 24px;
+  height: 24px;
+}
+.temperature {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}

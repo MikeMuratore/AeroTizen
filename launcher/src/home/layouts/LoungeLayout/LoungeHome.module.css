@@ -210,9 +210,6 @@
   background: var(--lounge-surface);
   animation: drawer-enter var(--motion-duration-viewport) ease-out;
 }
-.home[data-weather-card-shown="true"] .drawer {
-  top: 320px;
-}
 .drawerHeading {
   display: flex;
   justify-content: space-between;

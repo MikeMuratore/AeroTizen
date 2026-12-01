@@ -4,6 +4,7 @@ import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
 export const GAMING_HDMI_PORT = 2;
 export const GAMING_CONTROL_KEY = "lounge-gaming";
 export const BROWSER_CONTROL_KEY = "lounge-browser";
+export const WEATHER_CONTROL_KEY = "lounge-weather";
 export const LOUNGE_SETTINGS_CONTROL_KEY = "lounge-settings";
 export const LOUNGE_SAMSUNG_HOME_CONTROL_KEY = "lounge-samsung-home";
 export const LOUNGE_SHORTCUT_KEYS = ["apps-tab", LOUNGE_SETTINGS_CONTROL_KEY, LOUNGE_SAMSUNG_HOME_CONTROL_KEY] as const;
@@ -32,7 +33,6 @@ export const browserShortcutKeys = (apps: readonly InstalledApp[], home: readonl
     ? [BROWSER_CONTROL_KEY]
     : [];
 export const LOUNGE_HEADER_KEYS = ["samsung-home-shortcut", "gear"] as const;
-export const LOUNGE_DRAWER_HEADER_KEYS = ["home-tab", ...LOUNGE_HEADER_KEYS] as const;
 
 const BRANDS = [
   { pattern: /youtube/i, icon: "youtube", colour: "#ff0033" },

@@ -6,7 +6,6 @@ import { useStore } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { useClock } from "../../../status/hooks/useClock";
-import { WeatherCard } from "../../../status/WeatherCard/WeatherCard";
 import { AppActionsMenu } from "../../components/AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../../components/AppGrid/AppGrid";
 import { HomeControl } from "../../components/HomeControl/HomeControl";
@@ -24,6 +23,7 @@ import {
   LOUNGE_WALLPAPER,
   sceneForApp,
 } from "./loungePresentation";
+import { LoungeWeather } from "./LoungeWeather/LoungeWeather";
 
 export const LoungeHome = ({
   env,
@@ -62,13 +62,7 @@ export const LoungeHome = ({
     }
   }, [selected, selectedApp]);
   return (
-    <div
-      class={styles.home}
-      data-home
-      data-layout="lounge"
-      data-drawer-open={drawerOpen ? "true" : "false"}
-      data-weather-card-shown={settings.showWeather ? "true" : "false"}
-    >
+    <div class={styles.home} data-home data-layout="lounge" data-drawer-open={drawerOpen ? "true" : "false"}>
       <div class={styles.backdrop} data-home-content aria-hidden="true">
         <img class={styles.wallpaper} src={LOUNGE_WALLPAPER} alt="" />
         {LOUNGE_SCENES.map((art) => (
@@ -84,7 +78,15 @@ export const LoungeHome = ({
       </div>
       <header class={styles.header} data-home-header>
         <div class={styles.tools}>
-          <WeatherCard weather={weather} settings={settings} now={time.timestamp} />
+          {settings.showWeather ? (
+            <LoungeWeather
+              env={env}
+              weather={weather}
+              settings={settings}
+              now={time.timestamp}
+              buttonClass={styles.tool}
+            />
+          ) : null}
           {drawerOpen ? (
             <HomeControl env={env} controlKey="home-tab" title={t("lounge.closeDrawer")} className={styles.tool}>
               <Icon icon={ArrowLeft} />

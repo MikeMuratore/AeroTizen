@@ -1356,3 +1356,32 @@ test("forecast slots use future hours and Merced local time, inserting only an u
   );
   assert.deepEqual(forecastSlots(undefined, now), []);
 });
+
+test("Lounge pins real forecast requests to Merced and rejects old automatic-location cache", () => {
+  const hanford = { name: "Hanford", latitude: 36.3, longitude: -119.6, country_code: "US" };
+  const h = harness({
+    settings: { homeLayout: "lounge", weatherLocation: hanford, tempUnit: "F" },
+    saved: cached({ city: "Hanford", temp: 77, unit: "F" }),
+  });
+  h.start();
+  assert.equal(h.weather.getSnapshot().visible, false, "the old Hanford cache cannot appear as Merced weather");
+  assert.equal(h.requests.length, 1, "a pinned location does not perform IP geolocation");
+  const url = new URL(h.requests[0].url);
+  assert.equal(url.searchParams.get("latitude"), "37.30216");
+  assert.equal(url.searchParams.get("longitude"), "-120.48297");
+  h.requests[0].respond(conditions(58));
+  assert.equal(h.weather.getSnapshot().city, "Merced");
+  assert.equal(h.weather.getSnapshot().temperature, 58);
+  assert.equal(h.weather.getSnapshot().timeZone, "America/Los_Angeles");
+  h.preferences.weatherLocation = null;
+  h.syncSettings();
+  assert.equal(h.weather.getSnapshot().city, "Merced", "automatic preferences cannot move Lounge to another city");
+  h.preferences.homeLayout = "standard";
+  h.preferences.weatherLocation = hanford;
+  h.syncSettings();
+  assert.equal(
+    new URL(h.requests[1].url).searchParams.get("latitude"),
+    String(hanford.latitude),
+    "other layouts retain their location preference",
+  );
+});

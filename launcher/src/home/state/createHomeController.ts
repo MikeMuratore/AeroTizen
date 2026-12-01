@@ -11,12 +11,12 @@ import {
   GAMING_CONTROL_KEY,
   GAMING_HDMI_PORT,
   gamingSource,
-  LOUNGE_DRAWER_HEADER_KEYS,
   LOUNGE_HEADER_KEYS,
   LOUNGE_SAMSUNG_HOME_CONTROL_KEY,
   LOUNGE_SETTINGS_CONTROL_KEY,
   LOUNGE_SHORTCUT_KEYS,
   loungeInputItems,
+  WEATHER_CONTROL_KEY,
 } from "../layouts/LoungeLayout/loungePresentation";
 import type { HomeEnvironment, HomeMenuChoice, HomeState, Page } from "../types";
 
@@ -146,6 +146,7 @@ export const createHomeController = (
     scroll: 0,
     continueOffset: 0,
     selected: "",
+    weatherOpen: false,
     active: true,
     appOffset: 0,
     moving: null,
@@ -210,9 +211,14 @@ export const createHomeController = (
     const clockFirst = preferences.clockPosition === "start";
     const allRows: (readonly string[])[] = [clockFirst ? CLOCK_FIRST_HEADER_KEYS : HEADER_KEYS];
     if (preferences.homeLayout === "lounge") {
+      const header = [
+        ...(preferences.showWeather ? [WEATHER_CONTROL_KEY] : []),
+        ...(page === "apps" ? ["home-tab"] : []),
+        ...LOUNGE_HEADER_KEYS,
+      ];
       if (page === "apps") {
         return {
-          allRows: [LOUNGE_DRAWER_HEADER_KEYS, ...appRows, ...(appKeys.length ? [["back-to-top"]] : [])],
+          allRows: [header, ...appRows, ...(appKeys.length ? [["back-to-top"]] : [])],
           scroll: "offset" as const,
         };
       }
@@ -222,7 +228,7 @@ export const createHomeController = (
         ...LOUNGE_SHORTCUT_KEYS,
       ];
       return {
-        allRows: [LOUNGE_HEADER_KEYS, ...(dock.length ? [dock] : []), menu],
+        allRows: [header, ...(dock.length ? [dock] : []), menu],
         scroll: "offset" as const,
       };
     }
@@ -245,6 +251,12 @@ export const createHomeController = (
     return { allRows, scroll: layout.scroll };
   };
   const focus = (withinRow = false) => {
+    if (
+      state.getSnapshot().weatherOpen &&
+      (!settings.getSnapshot().showWeather || settings.getSnapshot().homeLayout !== "lounge")
+    ) {
+      update({ weatherOpen: false });
+    }
     if (document.hidden || runtime.settingsUi?.isOpen()) {
       update({ active: false });
       return;
@@ -363,11 +375,14 @@ export const createHomeController = (
     const loungeSelected = page === "home" ? "apps-tab" : ADD_APPS_KEY;
     const standardSelected = page === "home" ? "home-tab" : "apps-tab";
     const selected = settings.getSnapshot().homeLayout === "lounge" ? loungeSelected : standardSelected;
-    update({ page, appsEndOffset: 0, scroll: 0, menu: null, selected });
+    update({ page, appsEndOffset: 0, scroll: 0, menu: null, selected, weatherOpen: false });
     focus();
   };
   const activate = (key: string) => {
-    if (key === "gear" || key === LOUNGE_SETTINGS_CONTROL_KEY) {
+    if (key === WEATHER_CONTROL_KEY) {
+      endMove();
+      update({ weatherOpen: !state.getSnapshot().weatherOpen });
+    } else if (key === "gear" || key === LOUNGE_SETTINGS_CONTROL_KEY) {
       endMove();
       runtime.settingsUi?.open();
     } else if (key === BROWSER_CONTROL_KEY) {
@@ -559,7 +574,7 @@ export const createHomeController = (
     focus,
     blur() {
       cancelPress();
-      update({ active: false, menu: null });
+      update({ active: false, menu: null, weatherOpen: false });
     },
     keydown,
     keyup,

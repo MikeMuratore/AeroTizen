@@ -331,5 +331,7 @@
   "lounge.shortcuts": "Shortcuts",
   "lounge.input": "Input",
   "lounge.homeSettings": "Home settings",
-  "lounge.openSamsungHome": "Open {{samsung}} Home"
+  "lounge.openSamsungHome": "Open {{samsung}} Home",
+  "lounge.forecastTitle": "Forecast for {{location}}",
+  "lounge.closeForecast": "Close forecast"
 }

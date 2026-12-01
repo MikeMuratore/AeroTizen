@@ -72,6 +72,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     settings.continueWatchingCoverArt,
     settings.clockLayout,
     settings.aeroClockStyle,
+    settings.showWeather,
   ]);
   if (settings.homeLayout === "lounge") {
     return <LoungeHome env={env} homeIds={visibleHome} onBackdropVisibilityChange={onBackdropVisibilityChange} />;

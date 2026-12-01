@@ -29,6 +29,7 @@ export interface HomeState {
   readonly page: Page;
   readonly scroll: number;
   readonly selected: string;
+  readonly weatherOpen: boolean;
 }
 export interface HomeEnvironment {
   activate(key: string): void;

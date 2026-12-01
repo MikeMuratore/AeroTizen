@@ -8,12 +8,13 @@
   min-height: 230px;
   padding: 20px 23px 14px;
   color: #fff;
-  border: 1px solid rgba(211, 240, 255, 0.35);
+  border: 1px solid var(--lounge-border);
   border-radius: 24px;
-  background: linear-gradient(160deg, rgba(14, 132, 178, 0.93), rgba(89, 170, 200, 0.9));
-  box-shadow: 0 8px 30px rgba(0, 18, 37, 0.18);
+  background: rgba(18, 24, 32, 0.82);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
 }
 .top {
+  padding-right: 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;

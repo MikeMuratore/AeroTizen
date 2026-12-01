@@ -101,7 +101,7 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     expect(errors).toEqual([]);
   });
 
-  await test.step("Merced weather fits beside Home, shows real forecast fields, and hides cleanly", async () => {
+  await test.step("Compact Merced weather opens a modal forecast and ignores a saved Hanford location", async () => {
     const requests = [];
     await page.route("https://api.open-meteo.com/**", (route) => {
       const url = new URL(route.request().url());
@@ -123,27 +123,72 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
         },
       });
     });
-    await page.evaluate(() => AeroTizen.settings.update({ showWeather: true }));
-    const weather = page.getByRole("region", { name: "Merced weather" });
+
+    await page.evaluate(() =>
+      AeroTizen.settings.update({
+        showWeather: true,
+        weatherLocation: { name: "Hanford", latitude: 36.3, longitude: -119.6, country_code: "US" },
+      }),
+    );
+    const weather = page.getByRole("button", { name: "Merced weather", exact: true });
+    const forecast = page.getByRole("dialog", { name: "Forecast for Merced" });
     await expect(weather.locator("[data-weather-temperature]")).toHaveText("58\u00b0F");
-    await expect(weather.locator("[data-weather-slot]")).toHaveCount(6);
-    await expect(weather.locator('[data-weather-slot="sunset"]')).toContainText("Sunset");
+    await expect(forecast).toHaveCount(0);
+    await expect(page.locator("[data-weather-hours]")).toHaveCount(0);
     expect(requests[0]).toEqual({ latitude: "37.30216", unit: "fahrenheit" });
     const weatherBounds = await weather.boundingBox();
-    const homeBounds = await page.getByRole("button", { name: "Samsung Home", exact: true }).boundingBox();
+    const home = page.getByRole("button", { name: "Samsung Home", exact: true });
+    const homeBounds = await home.boundingBox();
     expect(weatherBounds.x + weatherBounds.width).toBeLessThan(homeBounds.x);
+    expect(weatherBounds.height).toBe(homeBounds.height);
+    expect(await weather.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe(
+      await home.evaluate((node) => getComputedStyle(node).backgroundColor),
+    );
+    await weather.click();
+    await expect(forecast).toBeVisible();
+    await expect(forecast.locator("[data-weather-slot]")).toHaveCount(6);
+    await expect(forecast.locator('[data-weather-slot="sunset"]')).toContainText("Sunset");
+    await expect(page.getByRole("button", { name: "Close forecast" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("button", { name: "Close forecast" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(forecast).toHaveCount(0);
+    await expect(weather).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(forecast).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(forecast).toHaveCount(0);
+    await expect(weather).toBeFocused();
+    await weather.click();
+    await page.mouse.click(30, 400);
+    await expect(forecast).toHaveCount(0);
+    await expect(weather).toBeFocused();
     await menu.getByRole("button", { name: "All apps", exact: true }).click();
     const drawerBounds = await drawer.boundingBox();
     expect(weatherBounds.y + weatherBounds.height).toBeLessThan(drawerBounds.y);
+    await weather.click();
+    await expect(forecast).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("button", { name: "Close app drawer", exact: true })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
     await page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} }));
     await page.evaluate(() =>
-      AeroTizen.settings.update({ weatherLocation: { name: "Unavailable location", latitude: 0, longitude: 0 } }),
+      localStorage.setItem(
+        "aerotizen.weather.v2",
+        JSON.stringify({ temp: 77, code: 0, city: "Hanford", unit: "F", source: "auto", at: Date.now() }),
+      ),
     );
-    await expect(page.locator("[data-weather-temperature]")).toHaveText("--\u00b0F");
+    await page.reload();
+    await expect(weather.locator("[data-weather-temperature]")).toHaveText("--\u00b0F");
+    await weather.click();
+    await expect(forecast).toContainText("Hourly forecast unavailable");
     await expect(page.locator("[data-weather-hours]")).toHaveCount(0);
     await page.evaluate(() => AeroTizen.settings.update({ showWeather: false }));
-    await expect(page.locator("[data-weather-card]")).toBeHidden();
+    await expect(weather).toHaveCount(0);
+    await expect(forecast).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

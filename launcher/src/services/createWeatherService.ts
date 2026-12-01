@@ -2,6 +2,7 @@ import type { SettingsStore, TemperatureUnit, WeatherLocation } from "../contrac
 import type { WeatherForecast, WeatherPlatform, WeatherService, WeatherSnapshot } from "../contracts/status";
 import type { Store } from "../shared/state/createStore";
 import { equalRecord } from "../shared/state/equalRecord";
+import { MERCED_WEATHER_LOCATION } from "../shared/weather/merced";
 
 import type { CachedWeather } from "./weather/readings";
 import {
@@ -62,7 +63,7 @@ export const createWeatherService = ({
 
   const options = (): WeatherOptions => {
     const values = settings.getSnapshot();
-    const location = values.weatherLocation;
+    const location = values.homeLayout === "lounge" ? MERCED_WEATHER_LOCATION : values.weatherLocation;
     const geo =
       locationCoordinates(location) && typeof location?.name === "string" && location.name.trim() ? location : null;
     return {

@@ -20,6 +20,7 @@ export const HomeControl = ({
   onActivate,
   style,
   pressed,
+  expanded,
   registered = true,
   preserveSelection = false,
   descriptionId,
@@ -37,6 +38,7 @@ export const HomeControl = ({
   onActivate?(): void;
   style?: Record<string, string>;
   pressed?: boolean;
+  expanded?: boolean;
   registered?: boolean;
   preserveSelection?: boolean;
   descriptionId?: string;
@@ -71,6 +73,7 @@ export const HomeControl = ({
       data-focused={focused ? "true" : undefined}
       data-moving={moving ? "true" : undefined}
       aria-pressed={pressed}
+      aria-expanded={expanded}
       style={style}
       onClick={() => {
         if (!preserveSelection) {

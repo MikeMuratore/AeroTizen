@@ -27,6 +27,7 @@ afterEach(() => {
 const harness = () => {
   const state = createStore<HomeState>({
     active: true,
+    weatherOpen: false,
     page: "home",
     selected: "app:demo",
     menu: null,

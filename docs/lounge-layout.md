@@ -25,17 +25,22 @@ remain available; existing saved preferences are preserved.
 
 ## Weather card
 
-A compact blue weather card sits to the left of Samsung Home. Fresh preferences
-use Merced, California, Fahrenheit, and the America/Los_Angeles time zone. Existing
-saved location/unit/visibility choices remain available in Settings > Weather;
-select Merced there if an earlier saved location overrides the new default.
+A translucent weather button sits to the left of Samsung Home and shares its
+54-pixel height. It shows Merced, current temperature and a condition icon.
+Select it with OK or click/tap to open the hourly forecast. Back, OK, the close
+button or a click outside dismisses the forecast and restores focus to Weather.
+The forecast also works while the All apps drawer is open.
 
-The card shows current conditions and six upcoming forecast entries, including
-sunset when it falls within those hours. It uses the existing cached weather
-service, with forecasts from [Open-Meteo](https://open-meteo.com/) refreshed every
-20 minutes. Hours and sunset are formatted in the weather location's time zone.
-It shows unavailable states when data cannot be loaded and never invents alerts.
-Weather alerts are not included. Settings > Weather can hide the card.
+Lounge is pinned to Merced, California (37.30216, -120.48297), using the
+America/Los_Angeles time zone. Saved automatic-location or Hanford preferences
+cannot override this widget or make it reuse another city's cache. Other layouts
+continue to use the location selected in Settings. Fahrenheit is the default;
+existing unit and weather visibility preferences are respected.
+
+The existing cached weather service refreshes [Open-Meteo](https://open-meteo.com/)
+data every 20 minutes. The expanded forecast shows six upcoming entries,
+including sunset when it falls within those hours. Unavailable readings display
+placeholders; weather alerts are not included. Settings > Weather hides the button.
 
 ## Artwork and motion
 

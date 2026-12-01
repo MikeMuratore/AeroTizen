@@ -7,6 +7,7 @@ import type { HomeEnvironment, HomeState, Inventory } from "../types";
 export const createCardEnvironment = (selected = "", presentation: Partial<AppPresentation> = {}) => {
   const state = createStore<HomeState>({
     active: true,
+    weatherOpen: false,
     appOffset: 0,
     appsEndOffset: 0,
     continueOffset: 0,
