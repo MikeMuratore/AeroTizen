@@ -49,7 +49,7 @@ export const LoungeHome = ({
   }, [onBackdropVisibilityChange]);
   return (
     <div class={styles.home} data-home data-layout="lounge" data-drawer-open={drawerOpen ? "true" : "false"}>
-      <LoungeBackdrop app={selectedApp} />
+      <LoungeBackdrop app={selectedApp} showTitle={!drawerOpen} />
       <header class={styles.header} data-home-header>
         <div class={styles.tools}>
           {settings.showWeather ? (
