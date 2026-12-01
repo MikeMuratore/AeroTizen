@@ -325,5 +325,11 @@
   "lounge.dockHint": "LEFT / RIGHT  BROWSE     OK  OPEN     HOLD OK  ARRANGE",
   "lounge.brand": "{{appName}}",
   "lounge.gamingPort": "{{hdmi}} {{port}}",
-  "lounge.browser": "Browser"
+  "lounge.browser": "Browser",
+  "lounge.weather": "Weather",
+  "lounge.weatherLabel": "{{location}} weather",
+  "lounge.degrees": "°",
+  "lounge.sunset": "Sunset",
+  "lounge.forecastUnavailable": "Hourly forecast unavailable",
+  "lounge.weatherCredit": "Open-Meteo"
 }

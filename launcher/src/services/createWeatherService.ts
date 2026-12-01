@@ -1,14 +1,16 @@
 import type { SettingsStore, TemperatureUnit, WeatherLocation } from "../contracts/preferences";
-import type { WeatherPlatform, WeatherService, WeatherSnapshot } from "../contracts/status";
+import type { WeatherForecast, WeatherPlatform, WeatherService, WeatherSnapshot } from "../contracts/status";
 import type { Store } from "../shared/state/createStore";
 import { equalRecord } from "../shared/state/equalRecord";
 
 import type { CachedWeather } from "./weather/readings";
 import {
   cachedWeather,
+  convertTemperature,
   finiteNumber,
   locationCoordinates,
   MAX_AGE_MS,
+  parseHourly,
   parseSolar,
   record,
   solarPhase,
@@ -56,6 +58,7 @@ export const createWeatherService = ({
   let interval: number | undefined;
   let requestOptions: WeatherOptions | undefined;
   let lastRefresh: { source: string; unit: TemperatureUnit; at: number } | undefined;
+  let forecastCache: { reading: CachedWeather; unit: TemperatureUnit; value: WeatherForecast } | undefined;
 
   const options = (): WeatherOptions => {
     const values = settings.getSnapshot();
@@ -81,7 +84,26 @@ export const createWeatherService = ({
     const current = validReading(opt);
     let temperature = current?.temp ?? null;
     if (current && current.unit !== opt.unit && temperature !== null) {
-      temperature = opt.unit === "F" ? (temperature * 9) / 5 + 32 : ((temperature - 32) * 5) / 9;
+      temperature = convertTemperature(temperature, current.unit, opt.unit);
+    }
+    let forecast: WeatherForecast | undefined;
+    if (current?.hourly?.length) {
+      if (forecastCache?.reading !== current || forecastCache.unit !== opt.unit) {
+        forecastCache = {
+          reading: current,
+          unit: opt.unit,
+          value: Object.freeze({
+            hourly: Object.freeze(
+              current.hourly.map((hour) =>
+                Object.freeze({ ...hour, temperature: convertTemperature(hour.temperature, current.unit, opt.unit) }),
+              ),
+            ),
+            solar: current.solar ?? Object.freeze([]),
+            isDay: current.day === 1,
+          }),
+        };
+      }
+      forecast = forecastCache.value;
     }
     const next = {
       temperature,
@@ -90,6 +112,7 @@ export const createWeatherService = ({
       code: current?.code ?? null,
       visible: Boolean(current && opt.visible),
       showLocation: opt.showLocation,
+      ...(forecast ? { forecast } : {}),
     };
     if (!snapshot || !equalRecord(snapshot, next)) {
       snapshot = Object.freeze(next);
@@ -173,7 +196,7 @@ export const createWeatherService = ({
         coordinates.latitude +
         "&longitude=" +
         coordinates.longitude +
-        "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&timezone=UTC&forecast_days=2" +
+        "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&hourly=temperature_2m,weather_code,is_day&timezone=UTC&forecast_days=2" +
         (opt.unit === "F" ? "&temperature_unit=fahrenheit" : "");
       requestJSON(
         url,
@@ -198,6 +221,7 @@ export const createWeatherService = ({
             zone: text(geo.timezone),
             day: conditions.is_day,
             solar: parseSolar(forecastData.daily),
+            hourly: parseHourly(forecastData.hourly),
             unit: opt.unit,
             source: opt.source,
             at: now(),

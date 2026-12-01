@@ -1,6 +1,8 @@
 import type { LauncherConfig } from "./contracts/launcher";
+import { MERCED_WEATHER_LOCATION } from "./shared/weather/merced";
 
 export const launcherConfig: LauncherConfig = {
+  DEFAULTS: { weatherLocation: MERCED_WEATHER_LOCATION, tempUnit: "F", showWeather: true },
   APP_ID: "DclHome001.Home",
   SERVICE_ID: "DclHome001.Watcher",
   SERVICE_URL: "http://127.0.0.1:47790",

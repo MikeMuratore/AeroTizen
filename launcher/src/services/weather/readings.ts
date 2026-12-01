@@ -1,21 +1,84 @@
 import type { TemperatureUnit } from "../../contracts/preferences";
-import type { SolarPhase, WeatherReading } from "../../contracts/status";
+import type { SolarPhase, WeatherHour, WeatherReading } from "../../contracts/status";
 
 export const MAX_AGE_MS = 2 * 60 * 60 * 1000;
+const MAX_HOURLY_READINGS = 48;
 
 export interface CachedWeather extends WeatherReading {
   readonly city: string;
   readonly day?: unknown;
+  readonly hourly?: readonly WeatherHour[];
   readonly source: string;
   readonly temp: number;
   readonly unit: TemperatureUnit;
   readonly zone?: string;
 }
 
+export const convertTemperature = (value: number, from: TemperatureUnit, to: TemperatureUnit) => {
+  if (from === to) {
+    return value;
+  }
+  return to === "F" ? (value * 9) / 5 + 32 : ((value - 32) * 5) / 9;
+};
+
 export const record = (value: unknown): Record<string, unknown> | null =>
   value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 
 export const finiteNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+const parseDay = (value: unknown) => {
+  if (value === 1) {
+    return true;
+  }
+  if (value === 0) {
+    return false;
+  }
+  return undefined;
+};
+
+const hourlyReadings = (value: unknown): readonly WeatherHour[] => {
+  if (!Array.isArray(value)) {
+    return Object.freeze([]);
+  }
+  const seen = new Set<number>();
+  const hours: WeatherHour[] = [];
+  for (const item of value.slice(0, MAX_HOURLY_READINGS)) {
+    const hour = record(item);
+    if (
+      hour &&
+      finiteNumber(hour.at) &&
+      hour.at > 0 &&
+      Number.isFinite(new Date(hour.at).getTime()) &&
+      finiteNumber(hour.temperature) &&
+      finiteNumber(hour.code) &&
+      typeof hour.isDay === "boolean" &&
+      !seen.has(hour.at)
+    ) {
+      seen.add(hour.at);
+      hours.push(Object.freeze({ at: hour.at, temperature: hour.temperature, code: hour.code, isDay: hour.isDay }));
+    }
+  }
+  return Object.freeze(hours.sort((left, right) => left.at - right.at));
+};
+
+export const parseHourly = (value: unknown): readonly WeatherHour[] => {
+  const hourly = record(value);
+  const times = hourly?.time;
+  const temperatures = hourly?.temperature_2m;
+  const codes = hourly?.weather_code;
+  const daylight = hourly?.is_day;
+  if (!Array.isArray(times) || !Array.isArray(temperatures) || !Array.isArray(codes) || !Array.isArray(daylight)) {
+    return Object.freeze([]);
+  }
+  return hourlyReadings(
+    times.slice(0, MAX_HOURLY_READINGS).map((time, index) => ({
+      at: typeof time === "string" ? Date.parse(time + (/[zZ]|[+-]\d\d:\d\d$/.test(time) ? "" : "Z")) : NaN,
+      temperature: temperatures[index],
+      code: codes[index],
+      isDay: parseDay(daylight[index]),
+    })),
+  );
+};
 
 export const text = (value: unknown): string => (typeof value === "string" ? value : "");
 
@@ -70,6 +133,7 @@ export const cachedWeather = (value: unknown): CachedWeather | null => {
     source: data.source,
     day: data.day,
     solar: solarDays(data.solar),
+    hourly: hourlyReadings(data.hourly),
   });
 };
 

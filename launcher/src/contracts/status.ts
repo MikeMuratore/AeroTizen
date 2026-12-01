@@ -6,6 +6,19 @@ export type ClockLayout = "compact" | SettingsValues["aeroClockStyle"];
 
 export type SolarPhase = "" | "day" | "sunset" | "night";
 
+export interface WeatherHour {
+  readonly at: number;
+  readonly code: number;
+  readonly isDay: boolean;
+  readonly temperature: number;
+}
+
+export interface WeatherForecast {
+  readonly hourly: readonly WeatherHour[];
+  readonly isDay: boolean;
+  readonly solar: readonly { readonly sunrise: number; readonly sunset: number }[];
+}
+
 export interface WeatherReading {
   readonly at: number;
   readonly code: number;
@@ -22,6 +35,7 @@ export interface WeatherSnapshot {
   // Settings can show the resolved city even when the Home widget or city label is hidden.
   readonly city: string;
   readonly code: number | null;
+  readonly forecast?: WeatherForecast;
   readonly showLocation: boolean;
   readonly temperature: number | null;
   // IANA time zone of the weather location, or "" when unknown.

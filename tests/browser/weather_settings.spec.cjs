@@ -45,6 +45,7 @@ const setup = async (page) => {
           theme: "glass",
           showWeather: false,
           weatherShowLocation: false,
+          weatherLocation: null,
           tempUnit: "C",
         }),
       );

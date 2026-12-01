@@ -93,6 +93,52 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     await expect(page.locator("[data-home]")).toHaveAttribute("data-layout", "lounge");
     expect(errors).toEqual([]);
   });
+
+  await test.step("Merced weather fits beside Home, shows real forecast fields, and hides cleanly", async () => {
+    const requests = [];
+    await page.route("https://api.open-meteo.com/**", (route) => {
+      const url = new URL(route.request().url());
+      requests.push({ latitude: url.searchParams.get("latitude"), unit: url.searchParams.get("temperature_unit") });
+      const next = Math.ceil(Date.now() / 3600000) * 3600000;
+      return route.fulfill({
+        json: {
+          current: { temperature_2m: 58, weather_code: 0, is_day: 1 },
+          hourly: {
+            time: Array.from({ length: 8 }, (_, index) => new Date(next + index * 3600000).toISOString()),
+            temperature_2m: [57, 56, 55, 54, 53, 52, 51, 50],
+            weather_code: [0, 1, 2, 3, 3, 3, 3, 3],
+            is_day: [1, 1, 0, 0, 0, 0, 0, 0],
+          },
+          daily: {
+            sunrise: [new Date(next - 8 * 3600000).toISOString()],
+            sunset: [new Date(next + 90 * 60000).toISOString()],
+          },
+        },
+      });
+    });
+    await page.evaluate(() => AeroTizen.settings.update({ showWeather: true }));
+    const weather = page.getByRole("region", { name: "Merced weather" });
+    await expect(weather.locator("[data-weather-temperature]")).toHaveText("58\u00b0F");
+    await expect(weather.locator("[data-weather-slot]")).toHaveCount(6);
+    await expect(weather.locator('[data-weather-slot="sunset"]')).toContainText("Sunset");
+    expect(requests[0]).toEqual({ latitude: "37.30216", unit: "fahrenheit" });
+    const weatherBounds = await weather.boundingBox();
+    const homeBounds = await page.getByRole("button", { name: "Samsung Home", exact: true }).boundingBox();
+    expect(weatherBounds.x + weatherBounds.width).toBeLessThan(homeBounds.x);
+    await dock.getByRole("button", { name: "All apps", exact: true }).click();
+    const drawerBounds = await drawer.boundingBox();
+    expect(weatherBounds.y + weatherBounds.height).toBeLessThan(drawerBounds.y);
+    await page.keyboard.press("Escape");
+    await page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} }));
+    await page.evaluate(() =>
+      AeroTizen.settings.update({ weatherLocation: { name: "Unavailable location", latitude: 0, longitude: 0 } }),
+    );
+    await expect(page.locator("[data-weather-temperature]")).toHaveText("--\u00b0F");
+    await expect(page.locator("[data-weather-hours]")).toHaveCount(0);
+    await page.evaluate(() => AeroTizen.settings.update({ showWeather: false }));
+    await expect(page.locator("[data-weather-card]")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
 });
 
 test("Lounge keeps utility controls reachable with a full or empty dock", async ({ page }) => {

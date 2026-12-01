@@ -1,0 +1,116 @@
+.card {
+  --weather-icon-sun: #ffe16a;
+  --weather-icon-cloud: #f0f8ff;
+  --weather-icon-rain: #c6ecff;
+  --weather-icon-snow: #edf7ff;
+
+  width: 456px;
+  min-height: 230px;
+  padding: 20px 23px 14px;
+  color: #fff;
+  border: 1px solid rgba(211, 240, 255, 0.35);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(14, 132, 178, 0.93), rgba(89, 170, 200, 0.9));
+  box-shadow: 0 8px 30px rgba(0, 18, 37, 0.18);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.city {
+  font-size: 20px;
+  font-weight: 600;
+  max-width: 330px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.currentIcon {
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+.currentIcon svg {
+  width: 30px;
+  height: 30px;
+}
+.current {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3px;
+}
+.temperature {
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.temperature > span {
+  font-weight: 300;
+}
+.temperature > small {
+  font-size: 15px;
+  font-weight: 400;
+  -webkit-margin-start: 3px;
+}
+.condition {
+  -webkit-margin-start: 18px;
+  font-size: 17px;
+  text-align: right;
+  max-width: 230px;
+}
+.hours {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin-top: 17px;
+  grid-column-gap: 4px;
+}
+.hour {
+  text-align: center;
+  min-width: 0;
+}
+.hour > time {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
+}
+.hourIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  margin-top: 5px;
+  color: #f1f6ff;
+}
+.hourIcon svg {
+  width: 25px;
+  height: 25px;
+}
+.hour[data-weather-slot="sunset"] .hourIcon {
+  color: #ffe16a;
+}
+.hourTemperature {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+}
+.hour[data-weather-slot="sunset"] .hourTemperature {
+  font-size: 11px;
+  line-height: 18px;
+}
+.credit {
+  display: block;
+  font-size: 9px;
+  text-align: right;
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.empty {
+  margin-top: 24px;
+  min-height: 47px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}

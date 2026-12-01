@@ -19,6 +19,20 @@ remain available; existing saved preferences are preserved.
   picture mode, enable Game Mode, or send commands to the console.
 - Use the Samsung Home shortcut to leave through the existing watcher handoff.
 
+## Weather card
+
+A compact blue weather card sits to the left of Samsung Home. Fresh preferences
+use Merced, California, Fahrenheit, and the America/Los_Angeles time zone. Existing
+saved location/unit/visibility choices remain available in Settings > Weather;
+select Merced there if an earlier saved location overrides the new default.
+
+The card shows current conditions and six upcoming forecast entries, including
+sunset when it falls within those hours. It uses the existing cached weather
+service, with forecasts from [Open-Meteo](https://open-meteo.com/) refreshed every
+20 minutes. Hours and sunset are formatted in the weather location's time zone.
+It shows unavailable states when data cannot be loaded and never invents alerts.
+Weather alerts are not included. Settings > Weather can hide the card.
+
 ## Artwork and motion
 
 The owner-provided `IMG-4616.jpg` (8740 x 3948) is packaged as

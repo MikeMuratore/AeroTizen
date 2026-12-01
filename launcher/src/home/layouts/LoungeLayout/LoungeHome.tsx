@@ -6,6 +6,7 @@ import { useStore } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { useClock } from "../../../status/hooks/useClock";
+import { WeatherCard } from "../../../status/WeatherCard/WeatherCard";
 import { AppActionsMenu } from "../../components/AppActionsMenu/AppActionsMenu";
 import { AppGrid } from "../../components/AppGrid/AppGrid";
 import { HomeControl } from "../../components/HomeControl/HomeControl";
@@ -62,7 +63,13 @@ export const LoungeHome = ({
   }, [selected, selectedApp]);
   const title = selectedApp ? env.describe(selectedApp).title : t("lounge.ready");
   return (
-    <div class={styles.home} data-home data-layout="lounge" data-drawer-open={drawerOpen ? "true" : "false"}>
+    <div
+      class={styles.home}
+      data-home
+      data-layout="lounge"
+      data-drawer-open={drawerOpen ? "true" : "false"}
+      data-weather-card-shown={settings.showWeather ? "true" : "false"}
+    >
       <div class={styles.backdrop} data-home-content aria-hidden="true">
         <img class={styles.wallpaper} src={LOUNGE_WALLPAPER} alt="" />
         {LOUNGE_SCENES.map((art) => (
@@ -82,6 +89,7 @@ export const LoungeHome = ({
           <small>{t("appearance.loungeLayout")}</small>
         </span>
         <div class={styles.tools}>
+          <WeatherCard weather={weather} settings={settings} now={time.timestamp} />
           {drawerOpen ? (
             <HomeControl env={env} controlKey="home-tab" title={t("lounge.closeDrawer")} className={styles.tool}>
               <Icon icon={ArrowLeft} />

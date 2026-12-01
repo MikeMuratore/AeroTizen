@@ -1292,3 +1292,67 @@ test("synchronous transport callbacks and disposal cannot leave a refresh timer 
   assert.equal(timers.size, 0);
   assert.equal(listeners.size, 0);
 });
+
+test("hourly forecasts validate UTC timestamps, survive cache reload, and convert with current weather", () => {
+  const h = harness({ settings: { weatherLocation: london } });
+  const start = new Date(NOW).toISOString().slice(0, 13) + ":00";
+  h.start();
+  assert.equal(new URL(h.requests[0].url).searchParams.get("hourly"), "temperature_2m,weather_code,is_day");
+  h.requests[0].respond({
+    ...conditions(10),
+    current: { temperature_2m: 10, weather_code: 0, is_day: 1 },
+    hourly: {
+      time: [start, start, "invalid", new Date(NOW + 3600000).toISOString()],
+      temperature_2m: [10, 99, 11, 12],
+      weather_code: [0, 0, 0, 3],
+      is_day: [1, 1, 1, 0],
+    },
+  });
+  const snapshot = h.weather.getSnapshot();
+  assert.equal(snapshot.forecast.hourly.length, 2, "invalid and duplicate timestamps are discarded");
+  assert.equal(snapshot.forecast.hourly[0].at, Date.parse(start + "Z"));
+  assert.equal(snapshot.forecast.hourly[1].isDay, false);
+  assert.ok(Object.isFrozen(snapshot.forecast) && Object.isFrozen(snapshot.forecast.hourly[0]));
+  assert.equal(h.weather.getSnapshot(), snapshot, "unchanged reads retain snapshot identity");
+  const stored = h.cached();
+  stored.hourly.push({ at: Number.MAX_VALUE, temperature: 42, code: 0, isDay: true });
+  const reload = harness({ saved: stored, settings: { weatherLocation: london } });
+  reload.start();
+  assert.deepEqual(reload.weather.getSnapshot().forecast.hourly, snapshot.forecast.hourly);
+  h.preferences.tempUnit = "F";
+  h.syncSettings();
+  assert.equal(h.weather.getSnapshot().temperature, 50);
+  assert.equal(h.weather.getSnapshot().forecast.hourly[0].temperature, 50);
+  assert.equal(h.weather.getSnapshot().forecast.hourly[1].temperature, 53.6);
+  assert.equal(h.weather.getSnapshot(), h.weather.getSnapshot());
+  h.advance(2 * 60 * 60 * 1000 + 1);
+  h.tick();
+  assert.equal(h.weather.getSnapshot().forecast, undefined, "expired forecasts are not presented as current");
+});
+
+test("forecast slots use future hours and Merced local time, inserting only an upcoming sunset", () => {
+  const { forecastSlots, forecastTime } = loadTypeScript("launcher/src/status/WeatherCard/forecastSlots.ts");
+  const now = Date.parse("2026-11-30T22:30:00Z");
+  const hourly = Array.from({ length: 9 }, (_, index) => ({
+    at: now - 1800000 + index * 3600000,
+    temperature: 50 - index,
+    code: 0,
+    isDay: index < 3,
+  }));
+  const sunset = Date.parse("2026-12-01T00:45:00Z");
+  const forecast = { hourly, isDay: true, solar: [{ sunrise: now - 8 * 3600000, sunset }] };
+  const slots = forecastSlots(forecast, now);
+  assert.equal(slots.length, 6);
+  assert.equal(slots[0].at, Date.parse("2026-11-30T23:00:00Z"));
+  assert.deepEqual(
+    slots.map((slot) => slot.kind),
+    ["hour", "hour", "sunset", "hour", "hour", "hour"],
+  );
+  assert.equal(forecastTime(sunset, "America/Los_Angeles", "en", "12", true).replace(/\s/g, ""), "4:45PM");
+  assert.equal(forecastTime(sunset, "America/Los_Angeles", "en", "24", true), "16:45");
+  assert.equal(
+    forecastSlots(forecast, sunset + 1).some((slot) => slot.kind === "sunset"),
+    false,
+  );
+  assert.deepEqual(forecastSlots(undefined, now), []);
+});
