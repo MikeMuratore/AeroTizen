@@ -58,6 +58,24 @@ test("Lounge remote journey: dock, artwork, app drawer, gaming and settings", as
     await expect(dock.getByRole("button", { name: "All apps", exact: true })).toBeFocused();
   });
 
+  await test.step("The dock browser launches Samsung's browser without duplicating a favourite", async () => {
+    await dock.getByRole("button", { name: "Browser", exact: true }).click();
+    await expect(page.locator("#toast")).toContainText("Would open Browser");
+    await page.evaluate(() =>
+      AeroTizen.settings.update({ home: [...AeroTizen.settings.getSnapshot().home, "org.tizen.browser"] }),
+    );
+    await expect(dock.getByRole("button", { name: "Browser", exact: true })).toHaveCount(1);
+    await expect(dock.locator('[data-id="org.tizen.browser"]')).toBeVisible();
+    await page.evaluate(() =>
+      AeroTizen.settings.update({
+        home: AeroTizen.settings.getSnapshot().home.filter((id) => id !== "org.tizen.browser"),
+      }),
+    );
+    await expect(dock.getByRole("button", { name: "Browser", exact: true })).toHaveCount(1);
+    await dock.getByRole("button", { name: "All apps", exact: true }).click();
+    await page.keyboard.press("Escape");
+  });
+
   await test.step("The gaming shortcut uses HDMI 2 and settings restores dock focus", async () => {
     await page.evaluate(() => {
       window.loungeSources = [];

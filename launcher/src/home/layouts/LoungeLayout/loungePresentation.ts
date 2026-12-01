@@ -1,7 +1,13 @@
-import type { InputSource } from "../../../contracts/launcher";
+import type { InputSource, InstalledApp } from "../../../contracts/launcher";
+import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
 
 export const GAMING_HDMI_PORT = 2;
 export const GAMING_CONTROL_KEY = "lounge-gaming";
+export const BROWSER_CONTROL_KEY = "lounge-browser";
+export const browserShortcutKeys = (apps: readonly InstalledApp[], home: readonly string[]) =>
+  apps.some((app) => app.id === SAMSUNG_BROWSER_APP_ID) && !home.includes(SAMSUNG_BROWSER_APP_ID)
+    ? [BROWSER_CONTROL_KEY]
+    : [];
 export const LOUNGE_HEADER_KEYS = ["samsung-home-shortcut", "gear"] as const;
 export const LOUNGE_DRAWER_HEADER_KEYS = ["home-tab", ...LOUNGE_HEADER_KEYS] as const;
 

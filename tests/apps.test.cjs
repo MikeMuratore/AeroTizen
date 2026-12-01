@@ -80,6 +80,7 @@ test("discovery keeps hidden provider records, resolves watcher IDs and saves on
     { id: "hbbtv.host", name: "Host", show: false },
     { id: "preloaded", name: "Native", packageId: "native" },
     { id: "firmware", name: "System", packageId: "firmware" },
+    { id: "org.tizen.browser", name: "Browser", packageId: "firmware" },
   ];
   h.service.load();
   h.requests[0].done(records);
@@ -89,13 +90,15 @@ test("discovery keeps hidden provider records, resolves watcher IDs and saves on
   assert.equal("ready" in h.service, false);
   assert.deepEqual(
     snapshot.all.map((app) => app.id),
-    ["preloaded", "video", "youtube"],
+    ["org.tizen.browser", "preloaded", "video", "youtube"],
   );
-  assert.deepEqual(snapshot.realIds, ["youtube", "video", "hbbtv.host", "12345"]);
-  assert.equal(snapshot.inventory.length, 6, "provider metadata retains hidden companions");
+  assert.deepEqual(snapshot.realIds, ["youtube", "video", "hbbtv.host", "12345", "org.tizen.browser"]);
+  assert.equal(snapshot.inventory.length, 7, "provider metadata retains hidden companions");
   assert.deepEqual(h.service.defaultHome(), ["__fire", "youtube", "video"]);
   assert.deepEqual(JSON.parse(h.data.get("aerotizen.apps.v1")), snapshot.all);
   assert.equal(h.service.byId("missing"), null);
+  h.service.launch(h.service.byId("org.tizen.browser"));
+  assert.equal(h.launches[0].app.id, "org.tizen.browser");
   records[0].name = "Changed outside the service";
   assert.equal(snapshot.inventory[0].name, "YouTube");
   assert.equal(snapshot.all.find((app) => app.id === "youtube").name, "YouTube");
@@ -188,7 +191,7 @@ test("preview IDs and sorted labels remain stable without native discovery", () 
   h.service.load();
   assert.equal(h.service.byId("demo0").name, "YouTube");
   assert.equal(h.service.byId("demo4").name, "Spotify - Music and Podcasts");
-  assert.equal(h.service.getSnapshot().all.length, 25);
+  assert.equal(h.service.getSnapshot().all.length, 26);
   assert.equal(h.service.getSnapshot().ready, true);
   assert.equal(h.requests.length, 0);
   const snapshot = h.service.getSnapshot();

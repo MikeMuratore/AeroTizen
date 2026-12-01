@@ -1,10 +1,13 @@
 import { getAppGridColumns } from "../../shared/apps/appCardSizes";
+import { SAMSUNG_BROWSER_APP_ID } from "../../shared/apps/builtInApps";
 import { getHomeLayout, usesHomeAppRail } from "../../shared/homeLayout";
 import { createInputScope } from "../../shared/input/createInputScope";
 import { focusControl } from "../../shared/navigation/focusControl";
 import { createStore } from "../../shared/state/createStore";
 import { ADD_APPS_KEY } from "../homeControls";
 import {
+  BROWSER_CONTROL_KEY,
+  browserShortcutKeys,
   GAMING_CONTROL_KEY,
   GAMING_HDMI_PORT,
   gamingSource,
@@ -184,7 +187,8 @@ export const createHomeController = (
       } as const;
     }
     const loungeUtility =
-      settings.getSnapshot().homeLayout === "lounge" && (key === GAMING_CONTROL_KEY || key === "apps-tab");
+      settings.getSnapshot().homeLayout === "lounge" &&
+      (key === GAMING_CONTROL_KEY || key === BROWSER_CONTROL_KEY || key === "apps-tab");
     if ((key.startsWith("app:") || loungeUtility) && scrollApps()) {
       return { track: env.appItems.current, viewport: env.appViewport.current, offset: "appOffset" } as const;
     }
@@ -210,7 +214,13 @@ export const createHomeController = (
           scroll: "offset" as const,
         };
       }
-      return { allRows: [LOUNGE_HEADER_KEYS, [...appKeys, GAMING_CONTROL_KEY, "apps-tab"]], scroll: "offset" as const };
+      return {
+        allRows: [
+          LOUNGE_HEADER_KEYS,
+          [...appKeys, ...browserShortcutKeys(inventory.getSnapshot().apps, homeIds()), GAMING_CONTROL_KEY, "apps-tab"],
+        ],
+        scroll: "offset" as const,
+      };
     }
     if (page === "apps") {
       allRows.push(...appRows);
@@ -353,6 +363,11 @@ export const createHomeController = (
     if (key === "gear") {
       endMove();
       runtime.settingsUi?.open();
+    } else if (key === BROWSER_CONTROL_KEY) {
+      const browser = runtime.apps.byId(SAMSUNG_BROWSER_APP_ID);
+      if (browser) {
+        runtime.apps.launch(browser);
+      }
     } else if (key === GAMING_CONTROL_KEY) {
       const source = gamingSource(inventory.getSnapshot().inputs);
       if (source) {

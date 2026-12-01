@@ -12,6 +12,9 @@ remain available; existing saved preferences are preserved.
 - Hold OK to move or remove a favourite. In All apps, hold OK to add a favourite.
 - All apps opens the drawer. Back closes it and returns focus to All apps.
 - Up reaches the Samsung Home shortcut and Settings next to the clock.
+- Browser opens the built-in Samsung browser. It appears automatically when
+  installed, and also appears in All apps. If Browser is already a favourite,
+  the dedicated shortcut is hidden to avoid a duplicate.
 - Gaming switches to **HDMI 2**, the port chosen for this TV. It does not change
   picture mode, enable Game Mode, or send commands to the console.
 - Use the Samsung Home shortcut to leave through the existing watcher handoff.

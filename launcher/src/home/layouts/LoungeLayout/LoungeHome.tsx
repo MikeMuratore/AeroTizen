@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowUp, Gamepad2, House, LayoutGrid, Settings } from "lucide-preact";
+import { ArrowLeft, ArrowUp, Gamepad2, Globe, House, LayoutGrid, Settings } from "lucide-preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 
+import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
 import { useStore } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
@@ -14,6 +15,8 @@ import type { HomeEnvironment } from "../../types";
 import { LoungeApp } from "./LoungeApp";
 import styles from "./LoungeHome.module.css";
 import {
+  BROWSER_CONTROL_KEY,
+  browserShortcutKeys,
   GAMING_CONTROL_KEY,
   GAMING_HDMI_PORT,
   LOUNGE_SCENES,
@@ -42,7 +45,9 @@ export const LoungeHome = ({
     settings.timeZone === "weather" ? weather.timeZone : "",
   );
   const drawerOpen = page === "apps";
-  const selectedApp = apps.find((app) => "app:" + app.id === selected);
+  const selectedApp = apps.find(
+    (app) => "app:" + app.id === selected || (selected === BROWSER_CONTROL_KEY && app.id === SAMSUNG_BROWSER_APP_ID),
+  );
   const [scene, setScene] = useState("alpine");
   useLayoutEffect(() => {
     onBackdropVisibilityChange(true);
@@ -140,6 +145,19 @@ export const LoungeHome = ({
                     }
                   />
                 ))}
+                {browserShortcutKeys(apps, homeIds).length > 0 ? (
+                  <HomeControl
+                    env={env}
+                    controlKey={BROWSER_CONTROL_KEY}
+                    title={t("lounge.browser")}
+                    className={styles.app + " " + styles.utility}
+                  >
+                    <span class={styles.logo} style={{ color: "#8ecfff" }}>
+                      <Icon icon={Globe} />
+                    </span>
+                    <span class={styles.appName}>{t("lounge.browser")}</span>
+                  </HomeControl>
+                ) : null}
                 <HomeControl
                   env={env}
                   controlKey={GAMING_CONTROL_KEY}

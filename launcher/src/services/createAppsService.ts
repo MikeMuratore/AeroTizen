@@ -1,5 +1,6 @@
 import type { AppRecord, AppsConfig, AppsPlatform, AppsService, AppsSnapshot } from "../contracts/apps";
 import type { InstalledApp } from "../contracts/launcher";
+import { SAMSUNG_BROWSER_APP_ID } from "../shared/apps/builtInApps";
 import { createStore } from "../shared/state/createStore";
 import { equalRecord } from "../shared/state/equalRecord";
 import { snapshotList } from "../shared/state/snapshotList";
@@ -82,7 +83,10 @@ export const createAppsService = ({ catalog, config, platform, storage }: AppsDe
     }
   };
   const isRealApp = (app: AppRecord) =>
-    app.show !== false && (config.STORE_PACKAGE.test(app.packageId || "") || !!catalog.preloadedStoreId(app.id));
+    app.show !== false &&
+    (app.id === SAMSUNG_BROWSER_APP_ID ||
+      config.STORE_PACKAGE.test(app.packageId || "") ||
+      !!catalog.preloadedStoreId(app.id));
   const service: AppsService = {
     getSnapshot: store.getSnapshot,
     subscribe: store.subscribe,
