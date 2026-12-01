@@ -144,7 +144,7 @@ test("Artwork cancels stale lookups; missing credentials and failed requests kee
   noToken.dispose();
 });
 
-test("Apple Music waits two seconds and cycles all three original artist photos without titles or API credentials", (context) => {
+test("Apple Music waits two seconds and cycles two artist photos every ten seconds without titles or API credentials", (context) => {
   const { service, requests, images, tick } = harness(context, "");
   service.select({ id: "music", name: "Apple Music" });
   tick(1999);
@@ -153,7 +153,6 @@ test("Apple Music waits two seconds and cycles all three original artist photos 
   tick(1);
   const artists = [
     { file: "bad-bunny.webp", width: 1960, height: 1104 },
-    { file: "drake.jpg", width: 678, height: 452 },
     { file: "rosalia.webp", width: 1800, height: 1200 },
   ];
   for (const [index, artist] of artists.entries()) {
@@ -162,12 +161,14 @@ test("Apple Music waits two seconds and cycles all three original artist photos 
     images[index].onload();
     assert.equal(service.getSnapshot().source, "assets/lounge/artists/" + artist.file);
     assert.equal(service.getSnapshot().title, "");
-    tick(30000);
+    tick(9999);
+    assert.equal(images.length, index + 1);
+    tick(1);
   }
-  assert.equal(images[3].src, "assets/lounge/artists/bad-bunny.webp");
+  assert.equal(images[2].src, "assets/lounge/artists/bad-bunny.webp");
   service.select({ id: "youtube", name: "YouTube" });
-  assert.equal(images[3].onload, null);
-  images[4].onload();
+  assert.equal(images[2].onload, null);
+  images[3].onload();
   assert.equal(service.getSnapshot().source, "photo.jpg");
   assert.equal(requests.length, 0);
 });

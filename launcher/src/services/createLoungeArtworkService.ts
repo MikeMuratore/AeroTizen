@@ -17,7 +17,8 @@ const API_BASE = "https://api.themoviedb.org/3/";
 const IMAGE_BASE = "https://image.tmdb.org/t/p/original";
 const REQUEST_TIMEOUT_MS = 8000;
 const SELECTION_DELAY_MS = 2000;
-const ROTATION_INTERVAL_MS = 30000;
+const SHOW_ROTATION_INTERVAL_MS = 30000;
+const ARTIST_ROTATION_INTERVAL_MS = 10000;
 const CACHE_LIFETIME_MS = 6 * 60 * 60 * 1000;
 const RECENT_WINDOW_MS = 365 * 24 * 60 * 60 * 1000;
 const MAX_CANDIDATES = 12;
@@ -101,9 +102,10 @@ export const createLoungeArtworkService = ({
     }
     const show = shows[index];
     const source = show?.source || fallback;
+    const rotationInterval = show?.kind === "artist" ? ARTIST_ROTATION_INTERVAL_MS : SHOW_ROTATION_INTERVAL_MS;
     if (source === store.getSnapshot().source) {
       if (shows.length > 1) {
-        timer = setTimeout(() => display(shows, (index + 1) % shows.length, version), ROTATION_INTERVAL_MS);
+        timer = setTimeout(() => display(shows, (index + 1) % shows.length, version), rotationInterval);
       }
       return;
     }
@@ -132,7 +134,7 @@ export const createLoungeArtworkService = ({
         return;
       }
       if (shows.length > 1) {
-        timer = setTimeout(() => display(shows, (index + 1) % shows.length, version), ROTATION_INTERVAL_MS);
+        timer = setTimeout(() => display(shows, (index + 1) % shows.length, version), rotationInterval);
       }
     };
     next.onload = () => finish(true);

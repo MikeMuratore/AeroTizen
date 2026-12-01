@@ -7,8 +7,8 @@ JustWatch availability data. These are TMDB popularity rankings, not the service
 own Top 10 list. Netflix, Prime Video, Disney+, Hulu, Max, Paramount+ and Crunchyroll
 are supported. Other apps and inputs use the personal photo.
 
-Apple Music uses the three supplied Bad Bunny, Drake and Rosalía photos. These
-local images follow the same two-second delay, crossfade and 30-second rotation,
+Apple Music uses the supplied Bad Bunny and Rosalía photos. These local images
+follow the same two-second delay and crossfade, rotating every 10 seconds,
 with no title. They work without a TMDB credential and retain their original
 resolution, including images smaller than 4K.
 

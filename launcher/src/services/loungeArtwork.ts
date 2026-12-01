@@ -75,7 +75,6 @@ export const interleaveShows = <T extends { readonly id: number }>(
 
 const ARTIST_ARTWORK: readonly LoungeArtwork[] = [
   { kind: "artist", source: "assets/lounge/artists/bad-bunny.webp", title: "", width: 1960, height: 1104 },
-  { kind: "artist", source: "assets/lounge/artists/drake.jpg", title: "", width: 678, height: 452 },
   { kind: "artist", source: "assets/lounge/artists/rosalia.webp", title: "", width: 1800, height: 1200 },
 ];
 
