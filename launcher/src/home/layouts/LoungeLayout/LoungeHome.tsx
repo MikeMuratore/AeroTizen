@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUp, Globe, House, Settings } from "lucide-preact";
-import { useLayoutEffect, useState } from "preact/hooks";
+import { useLayoutEffect } from "preact/hooks";
 
 import { SAMSUNG_BROWSER_APP_ID } from "../../../shared/apps/builtInApps";
 import { useStore } from "../../../shared/hooks/useStore";
@@ -13,16 +13,10 @@ import { HorizontalScroller } from "../../components/HorizontalScroller/Horizont
 import type { HomeEnvironment } from "../../types";
 
 import { LoungeApp } from "./LoungeApp";
+import { LoungeBackdrop } from "./LoungeBackdrop/LoungeBackdrop";
 import styles from "./LoungeHome.module.css";
 import { LoungeMenu } from "./LoungeMenu/LoungeMenu";
-import {
-  BROWSER_CONTROL_KEY,
-  browserShortcutKeys,
-  GAMING_CONTROL_KEY,
-  LOUNGE_SCENES,
-  LOUNGE_WALLPAPER,
-  sceneForApp,
-} from "./loungePresentation";
+import { BROWSER_CONTROL_KEY, browserShortcutKeys } from "./loungePresentation";
 import { LoungeWeather } from "./LoungeWeather/LoungeWeather";
 
 export const LoungeHome = ({
@@ -49,33 +43,13 @@ export const LoungeHome = ({
   const selectedApp = apps.find(
     (app) => "app:" + app.id === selected || (selected === BROWSER_CONTROL_KEY && app.id === SAMSUNG_BROWSER_APP_ID),
   );
-  const [scene, setScene] = useState("alpine");
   useLayoutEffect(() => {
     onBackdropVisibilityChange(true);
     return () => onBackdropVisibilityChange(false);
   }, [onBackdropVisibilityChange]);
-  useLayoutEffect(() => {
-    if (selectedApp) {
-      setScene(sceneForApp(selectedApp.name));
-    } else if (selected === GAMING_CONTROL_KEY) {
-      setScene("alpine");
-    }
-  }, [selected, selectedApp]);
   return (
     <div class={styles.home} data-home data-layout="lounge" data-drawer-open={drawerOpen ? "true" : "false"}>
-      <div class={styles.backdrop} data-home-content aria-hidden="true">
-        <img class={styles.wallpaper} src={LOUNGE_WALLPAPER} alt="" />
-        {LOUNGE_SCENES.map((art) => (
-          <div
-            key={art.id}
-            class={styles.scene}
-            data-lounge-scene={art.id}
-            data-active={scene === art.id ? "true" : "false"}
-            style={{ backgroundColor: art.tint }}
-          />
-        ))}
-        <div class={styles.shade} />
-      </div>
+      <LoungeBackdrop app={selectedApp} />
       <header class={styles.header} data-home-header>
         <div class={styles.tools}>
           {settings.showWeather ? (

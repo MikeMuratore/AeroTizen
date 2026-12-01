@@ -28,6 +28,7 @@ export const LoungeApp = ({ env, app }: { env: HomeEnvironment; app: InstalledAp
       title={presentation.title}
       className={styles.app}
       moving={moving}
+      selectOnHover
     >
       <span class={styles.logo} style={{ color: brand.colour }}>
         {artwork.src && !fireplace ? (

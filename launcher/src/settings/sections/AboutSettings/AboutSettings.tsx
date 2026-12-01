@@ -93,6 +93,9 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
           <dt class={styles.term}>{t("settings.about.feedbackLabel")}</dt>
           <dd class={styles.definition}>{t("settings.about.feedbackValue")}</dd>
         </dl>
+        <img class={styles.artworkCredit} src="assets/lounge/tmdb.svg" alt="" />
+        <p class={styles.paragraph}>{t("settings.about.tmdbCredit")}</p>
+        <p class={styles.paragraph}>{t("settings.about.justWatchCredit")}</p>
         <p class={styles.paragraph + " " + styles.community}>{t("settings.about.community")}</p>
       </div>
     </>

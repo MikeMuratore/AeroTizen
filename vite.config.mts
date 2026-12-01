@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { parse as parseCss } from "postcss";
 import ts from "typescript";
 import type { Plugin } from "vite";
-import { build, defineConfig } from "vite";
+import { build, defineConfig, loadEnv } from "vite";
 
 import launcherBrowser from "./launcher-browser.json" with { type: "json" };
 
@@ -193,6 +193,9 @@ export default defineConfig(({ command, mode }) => {
   const preview = command === "serve" || mode === "demo";
   return {
     root: source,
+    define: {
+      __TMDB_READ_ACCESS_TOKEN__: JSON.stringify(loadEnv(mode, root, "").TMDB_READ_ACCESS_TOKEN?.trim() || ""),
+    },
     base: "./",
     publicDir: false,
     css: {

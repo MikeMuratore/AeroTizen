@@ -13,42 +13,12 @@
   color: var(--lounge-text);
 }
 
-.backdrop,
-.wallpaper,
-.scene,
-.shade,
 .content {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
   left: 0;
-}
-
-.backdrop {
-  background: #101923;
-}
-.wallpaper {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-.scene {
-  opacity: 0;
-  transition: opacity calc(var(--motion-duration-viewport) * 2.5) ease;
-}
-.scene[data-active="true"] {
-  opacity: 1;
-}
-.shade {
-  background: linear-gradient(
-    180deg,
-    rgba(3, 8, 15, 0.22),
-    transparent 35%,
-    rgba(3, 8, 15, 0.18) 60%,
-    rgba(3, 8, 15, 0.78)
-  );
 }
 .header {
   position: absolute;

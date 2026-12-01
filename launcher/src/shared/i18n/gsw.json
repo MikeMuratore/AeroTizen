@@ -332,5 +332,7 @@
   "lounge.homeSettings": "Home settings",
   "lounge.openSamsungHome": "Open {{samsung}} Home",
   "lounge.forecastTitle": "Forecast for {{location}}",
-  "lounge.closeForecast": "Close forecast"
+  "lounge.closeForecast": "Close forecast",
+  "settings.about.tmdbCredit": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  "settings.about.justWatchCredit": "Streaming availability data provided by JustWatch."
 }

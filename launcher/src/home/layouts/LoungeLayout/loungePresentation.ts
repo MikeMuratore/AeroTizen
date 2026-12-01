@@ -55,24 +55,8 @@ export const loungeBrand = (name: string) => {
 
 export const LOUNGE_WALLPAPER = "assets/lounge/wallpaper.jpg";
 
-export const LOUNGE_SCENES = [
-  { id: "alpine", tint: "rgba(25, 49, 66, 0.04)" },
-  { id: "dusk", tint: "rgba(85, 35, 55, 0.10)" },
-  { id: "tide", tint: "rgba(13, 65, 80, 0.10)" },
-] as const;
-
 export const gamingSource = (sources: readonly InputSource[]) =>
   sources.find((source) => source.type === "HDMI" && source.number === GAMING_HDMI_PORT);
-
-export const sceneForApp = (name: string) => {
-  if (/netflix|disney/i.test(name)) {
-    return "dusk";
-  }
-  if (/prime|stremio/i.test(name)) {
-    return "tide";
-  }
-  return "alpine";
-};
 
 const APPLE_TV_VARIANTS = appCatalog.apps.find((app) => app.key === "apple-tv")?.variants || [];
 

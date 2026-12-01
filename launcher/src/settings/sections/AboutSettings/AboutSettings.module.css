@@ -86,3 +86,9 @@
 
   text-align: end;
 }
+
+.artworkCredit {
+  width: 110px;
+  height: auto;
+  margin-top: 24px;
+}

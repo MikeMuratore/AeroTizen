@@ -24,6 +24,7 @@ export const HomeControl = ({
   registered = true,
   preserveSelection = false,
   descriptionId,
+  selectOnHover = false,
 }: {
   env: HomeEnvironment;
   controlKey: string;
@@ -42,6 +43,7 @@ export const HomeControl = ({
   registered?: boolean;
   preserveSelection?: boolean;
   descriptionId?: string;
+  selectOnHover?: boolean;
 }) => {
   const focused = useStoreSelector(env.state, (state) => registered && state.active && state.selected === controlKey);
   const own = useRef<HTMLDivElement | null>(null);
@@ -75,6 +77,12 @@ export const HomeControl = ({
       aria-pressed={pressed}
       aria-expanded={expanded}
       style={style}
+      onMouseEnter={() => {
+        const state = env.state.getSnapshot();
+        if (selectOnHover && state.active && !state.menu && !state.weatherOpen && !env.runtime.settingsUi?.isOpen()) {
+          env.select(controlKey);
+        }
+      }}
       onClick={() => {
         if (!preserveSelection) {
           env.select(controlKey);
